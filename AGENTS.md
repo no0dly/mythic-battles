@@ -27,17 +27,11 @@ CI runs lint and build on every pull request, and checks the pull request title.
 
 ## Conventions
 
-- Match the file you are editing.
+`CODING_STANDARDS.md` is the full set of rules for writing code here, and every diff is reviewed against it. The rules people most often break:
 
-### UI and styling
-
-- **Build UI from shadcn/ui first.** Use the component from `@/components/ui` (button, input, textarea, select, checkbox, form, dialog, drawer, popover, dropdown-menu, tooltip, tabs, card, badge, alert, skeleton, separator, command, combobox, multi-select, sonner toasts, and so on) instead of a raw `<button>`, `<input>`, `<select>`, `<dialog>` or a hand-built equivalent.
-- **Add missing components with the shadcn CLI**, not by hand: `pnpm dlx shadcn@latest add <component>`. `components.json` configures the new-york style and the `@magicui` registry. Change how a shared component looks by adding a `cva` variant in `src/components/ui`, as `badge` does with `cardOrigin`. Don't fork it inside a feature folder.
-- **Style layout and spacing with Tailwind classes**: flex, grid, gap, padding, sizing, responsive prefixes (`sm:`, `md:`, `lg:`) and `dark:`. Combine conditional classes with `cn()` from `@/lib/utils`. Use the theme tokens (`bg-background`, `text-muted-foreground`, `border`) instead of raw colors where a token exists.
-- **No new CSS modules and no inline styles.** An inline `style` is allowed only for values computed at runtime that a class cannot express, such as virtual-list offsets or a dynamic image URL. The existing `*.module.css` files and raw HTML controls are older code to leave alone or migrate when a ticket touches them, not patterns to copy.
-- Icons come from `lucide-react`.
-- Every user-facing string goes through `useTranslation()` and `t("key")`. Add each key to both `src/i18n/locales/en/translation.ts` and `src/i18n/locales/ru/translation.ts`, with a real Russian translation.
-- Shared constants belong in `src/types/constants.ts` or the domain's `constants.ts`, not as literals in components.
+- Build UI from shadcn/ui components, adding missing ones with `pnpm dlx shadcn@latest add <component>`. Style layout and spacing with Tailwind classes and `cn()`. No new CSS modules or inline styles.
+- Every user-facing string goes through `t()`, with the key added to both the `en` and `ru` translation files.
+- Use `protectedProcedure` and an ownership check for anything private or writable.
 - Never commit `.env*` files or secrets. Never change a Supabase project without the owner's approval; see "Database changes".
 
 ## Database changes

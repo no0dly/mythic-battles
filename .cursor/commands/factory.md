@@ -32,23 +32,46 @@ Tell the user in two or three sentences which ticket you took, the branch, and t
 ## 4. Implement
 
 - Stay inside the ticket. Note unrelated problems you find as follow-ups for the pull request body; do not fix them.
-- Follow `AGENTS.md`: translations in both `en` and `ru`, constants instead of literals, Tailwind with `cn()`, components in the folder of the route that uses them.
+- Follow `CODING_STANDARDS.md`, and read the best-practice skills its last table lists for the files you are changing before writing them. Build UI from shadcn/ui and style with Tailwind.
 - Add or update Vitest tests for new logic (utils, hooks, stores, routers) and for component behavior the ticket changes.
 - A schema change means a new numbered migration, its `_down` file, and updated `database.types.ts`. Writing those files is fine. Applying them to any Supabase project, or writing any data, follows "Database changes" in `AGENTS.md`: send the full database change request, stop, and wait for the owner's explicit approval for that project. If the e2e tests need the change on the test project and approval hasn't come yet, finish everything else, open the PR as a draft with `--draft`, and list the pending request in its body.
 
-## 5. Verify
+## 5. Quality gates
 
-Run `node scripts/factory.mjs check` from the working directory. It runs lint, type check, unit tests and build, and stops at the first failure. Fix the cause and rerun until it passes.
+Run the four gates in order. A gate passes before the next one starts, and any code change made in gates 2 to 4 sends you back through gate 1. Commit after gate 1 passes, and again after each round of fixes, so reviewers always read committed work.
 
-If it still fails after three rounds of fixes, stop. Comment on the issue with the failing check and the error, leave the ticket In Progress, and report to the user.
+Each gate gets at most three rounds of fixes. If one still fails after that, stop and work out why. If the cause is in the ticket's code, comment on the issue with what is failing and the error, leave the ticket In Progress, push the branch, open the pull request as a draft with `--draft`, and report to the user.
 
-## 6. Review
+### Gate 1: automated checks
 
-Launch a read-only reviewer subagent. Give it the issue title and body, the acceptance criteria, the output of `git diff origin/main...HEAD` plus uncommitted changes, and the text of `AGENTS.md`. Ask it to report only real problems: bugs, unmet acceptance criteria, missing translations, missing tests, convention breaks, and anything outside the ticket's scope. Each finding should name the file and line.
+Run `node scripts/factory.mjs check` from the working directory. It runs eslint, the TypeScript type check, unit tests and the build, and stops at the first failure. Fix the cause and rerun until all four pass.
 
-Fix every finding you agree with, then run `check` again. If you disagree with a finding, give the reason in the pull request body.
+### Gate 2: code quality
 
-## 7. Commit and open the pull request
+Follow `.agents/skills/code-review/SKILL.md` in the main checkout, using these inputs so it needs nothing else:
+
+- **Fixed point:** `origin/main`.
+- **Spec:** the issue from `node scripts/factory.mjs show <issue>` plus your acceptance criteria. The tracker is GitHub Issues, reached through that script, so `/setup-matt-pocock-skills` isn't needed.
+- **Standards sources:** `CODING_STANDARDS.md`, the "Database changes" and "E2E tests" sections of `AGENTS.md`, and every best-practice skill from the table at the end of `CODING_STANDARDS.md` that matches the files in the diff. Give the Standards sub-agent the absolute paths, because `.agents/skills` exists only in the main checkout.
+
+Fix every hard violation and every missing or wrong requirement. For each judgement call, either fix it or write one line in the pull request on why it stays. Remove scope creep instead of justifying it.
+
+### Gate 3: council
+
+Follow `.agents/skills/council/SKILL.md`. The delegates are Claude Opus (`claude-opus-5-5-high`), GPT Sol (`gpt-5.6-sol-high`) and Gemini (`gemini-4-neon-high`). If one is unavailable, say so to the user; don't substitute another model. Each delegate is read-only and gets the issue, the acceptance criteria, `git diff origin/main...HEAD`, `CODING_STANDARDS.md`, and the gate 2 findings with how each was resolved. Ask each one for a score out of 10 and its blocking findings.
+
+The gate passes when every delegate scores 8 or higher and reports no blocking finding. Check each finding against the code yourself. Fix the ones that are right and within the ticket, decline the rest with a reason, then request a fresh round. Keep the scope of the ticket; the council doesn't add requirements. Record every round in the "Council review" table of the pull request.
+
+### Gate 4: e2e
+
+Run `node scripts/factory.mjs e2e`. It runs against production, so read "E2E tests" in `AGENTS.md` first, and follow it in any e2e test you add or change.
+
+- If the ticket changes a user-facing flow, add or update the e2e test for that flow.
+- Tests covering the code you changed must pass.
+- The suite has failures that predate this factory. Don't fix failures in specs unrelated to the ticket. List them in the pull request under Testing as pre-existing.
+- If `.env.test` has no e2e account credentials, the signed-in tests skip. Say so in the pull request rather than signing in some other way.
+
+## 6. Commit and open the pull request
 
 1. Commit with a Conventional Commit message: lowercase subject, no trailing period, `feat` or `fix` as appropriate. The commit-msg hook runs commitlint, so fix the message if it rejects it.
 2. Run `git push -u origin <branch>`.
@@ -69,7 +92,22 @@ Closes #<issue>
 - [x] <criterion>
 
 ## Testing
-<the checks that passed, and anything verified by hand>
+- Checks: lint, typecheck, unit tests, build
+- Code review: <findings per axis and how each was resolved>
+- E2E: <specs that passed, specs skipped and why, pre-existing failures>
+
+## Council review
+
+Rounds: <n>
+
+| Delegate    | Round 1 | Round 2 |
+| ----------- | ------- | ------- |
+| Claude Opus | <score> | <score> |
+| GPT Sol     | <score> | <score> |
+| Gemini      | <score> | <score> |
+
+## Database changes
+<applied changes with project, time and verification result; pending requests; or "None">
 
 ## Follow-ups
 <out-of-scope problems noticed, or "None">
@@ -79,6 +117,6 @@ Do not merge. Leave the ticket In Progress. It moves to Done when the owner merg
 
 With `--worktree`, once the pull request is open and pushed, run `node scripts/factory.mjs clean <issue>` from the main checkout to delete the worktree folder. The branch stays.
 
-## 8. Report
+## 7. Report
 
-End with the pull request link, the ticket number and title, which checks passed, and any follow-ups or questions. Keep it short.
+End with the pull request link, the ticket number and title, the result of each gate including the final council scores, and any follow-ups or questions. Keep it short.
