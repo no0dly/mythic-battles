@@ -19,7 +19,7 @@ Take one ticket from the project board to an open pull request. Read `AGENTS.md`
 1. Run `node scripts/factory.mjs show <issue>` and read the body and comments.
 2. Read the code the ticket touches before deciding anything.
 3. Write down acceptance criteria: observable outcomes a reviewer can check.
-4. If the ticket is too vague to implement, meaning two reasonable readings would produce materially different features, stop. Post the open questions on the issue with `gh issue comment <issue> --body-file <file>`, run `node scripts/factory.mjs move <issue> Todo`, and report the questions to the user. Do not guess at product decisions.
+4. Check the ticket against the definition of ready in `AGENTS.md`. Small gaps you can close from the code are fine, such as missing technical notes. If a product decision is missing, meaning two reasonable readings would produce materially different features, stop. Post the open questions on the issue with `gh issue comment <issue> --body-file <file>`, run `node scripts/factory.mjs move <issue> Todo`, and suggest `/ticket #<issue>` to the user. Do not guess at product decisions.
 
 ## 3. Start
 

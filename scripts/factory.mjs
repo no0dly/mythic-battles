@@ -17,6 +17,7 @@ const CONFIG = JSON.parse(
 const IS_WINDOWS = process.platform === "win32";
 const BRANCH_SLUG_MAX_LENGTH = 50;
 const ISSUE_ITEM_LIMIT = 500;
+const SEARCH_LIMIT = 15;
 
 const USAGE = `Usage: node scripts/factory.mjs <command>
 
@@ -25,7 +26,11 @@ const USAGE = `Usage: node scripts/factory.mjs <command>
   start <issue> [--worktree] Branch from ${CONFIG.baseBranch}, move ticket to In Progress
   move <issue> <status>     Set board status (${Object.keys(CONFIG.project.statuses).join(", ")})
   check                     Run lint, typecheck, test and build; stop at first failure
-  clean <issue>             Delete the ticket's worktree after its pull request is open`;
+  clean <issue>             Delete the ticket's worktree after its pull request is open
+  search <words...>         Open and closed issues mentioning the words, to catch duplicates
+  create --title <t> --body-file <f> [--epic <e>] [--status <s>] [--label <l>]...
+                            Create an issue assigned to you and place it on the board
+  epic <issue> <epic>       Set the board Epic (${Object.keys(CONFIG.project.epics).join(", ")})`;
 
 function run(command, args, { cwd = ROOT, allowFailure = false, inherit = false } = {}) {
   // pnpm is a .cmd shim on Windows, which only a shell can launch.
@@ -160,15 +165,17 @@ function ensureBoardItem(issue) {
   return data.addProjectV2ItemById.item.id;
 }
 
-function setStatus(issueNumber, statusName) {
-  const optionId = CONFIG.project.statuses[statusName];
+function resolveOption(options, name, label) {
+  const optionId = options[name];
   if (!optionId) {
     throw new Error(
-      `Unknown status "${statusName}". Use one of: ${Object.keys(CONFIG.project.statuses).join(", ")}`,
+      `Unknown ${label} "${name}". Use one of: ${Object.keys(options).join(", ")}`,
     );
   }
-  const issue = getIssue(issueNumber);
-  const itemId = ensureBoardItem(issue);
+  return optionId;
+}
+
+function setSingleSelect(itemId, fieldId, optionId) {
   graphql(
     `mutation($projectId: ID!, $itemId: ID!, $fieldId: ID!, $optionId: String!) {
       updateProjectV2ItemFieldValue(input: {
@@ -178,14 +185,115 @@ function setStatus(issueNumber, statusName) {
         value: { singleSelectOptionId: $optionId }
       }) { projectV2Item { id } }
     }`,
-    {
-      projectId: CONFIG.project.id,
-      itemId,
-      fieldId: CONFIG.project.statusFieldId,
-      optionId,
-    },
+    { projectId: CONFIG.project.id, itemId, fieldId, optionId },
   );
+}
+
+function setStatus(issueNumber, statusName) {
+  const optionId = resolveOption(CONFIG.project.statuses, statusName, "status");
+  const issue = getIssue(issueNumber);
+  setSingleSelect(ensureBoardItem(issue), CONFIG.project.statusFieldId, optionId);
   return { number: issueNumber, from: issue.status, to: statusName };
+}
+
+function setEpic(issueNumber, epicName) {
+  const optionId = resolveOption(CONFIG.project.epics, epicName, "epic");
+  const issue = getIssue(issueNumber);
+  setSingleSelect(ensureBoardItem(issue), CONFIG.project.epicFieldId, optionId);
+  return { number: issueNumber, epic: epicName };
+}
+
+function parseFlags(args) {
+  const flags = { label: [] };
+  for (let index = 0; index < args.length; index += 1) {
+    const arg = args[index];
+    if (!arg.startsWith("--")) {
+      continue;
+    }
+    const key = arg.slice(2);
+    const value = args[index + 1];
+    if (value === undefined || value.startsWith("--")) {
+      throw new Error(`Missing value for ${arg}`);
+    }
+    index += 1;
+    if (key === "label") {
+      flags.label.push(value);
+    } else {
+      flags[key] = value;
+    }
+  }
+  return flags;
+}
+
+function create(args) {
+  const { title, "body-file": bodyFile, epic, status = "Todo", label } =
+    parseFlags(args);
+  if (!title || !bodyFile) {
+    throw new Error("create needs --title and --body-file");
+  }
+  if (!existsSync(bodyFile)) {
+    throw new Error(`Body file not found: ${bodyFile}`);
+  }
+  // Validate before creating, so a typo can't leave an issue half on the board.
+  resolveOption(CONFIG.project.statuses, status, "status");
+  if (epic) {
+    resolveOption(CONFIG.project.epics, epic, "epic");
+  }
+  for (const name of label) {
+    if (!CONFIG.issueLabels.includes(name)) {
+      throw new Error(
+        `Unknown label "${name}". Use one of: ${CONFIG.issueLabels.join(", ")}`,
+      );
+    }
+  }
+
+  const createArgs = [
+    "issue",
+    "create",
+    "--repo",
+    CONFIG.repo,
+    "--title",
+    title,
+    "--body-file",
+    bodyFile,
+    "--assignee",
+    "@me",
+  ];
+  for (const name of label) {
+    createArgs.push("--label", name);
+  }
+  const url = gh(createArgs).trim().split("\n").pop();
+  const number = parseIssueNumber(url.split("/").pop());
+
+  setStatus(number, status);
+  if (epic) {
+    setEpic(number, epic);
+  }
+  return { number, title, url, status, epic: epic ?? null, labels: label };
+}
+
+function search(terms) {
+  const query = terms.join(" ").trim();
+  if (!query) {
+    throw new Error("search needs words to look for");
+  }
+  const results = JSON.parse(
+    gh([
+      "issue",
+      "list",
+      "--repo",
+      CONFIG.repo,
+      "--state",
+      "all",
+      "--search",
+      `${query} in:title,body`,
+      "--limit",
+      String(SEARCH_LIMIT),
+      "--json",
+      "number,title,state,url",
+    ]),
+  );
+  return { query, results };
 }
 
 function queue() {
@@ -352,6 +460,15 @@ function main() {
       break;
     case "clean":
       output = clean(parseIssueNumber(args[0]));
+      break;
+    case "search":
+      output = search(args);
+      break;
+    case "create":
+      output = create(args);
+      break;
+    case "epic":
+      output = setEpic(parseIssueNumber(args[0]), args.slice(1).join(" "));
       break;
     default:
       process.stdout.write(`${USAGE}\n`);

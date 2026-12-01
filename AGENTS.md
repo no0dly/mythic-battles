@@ -40,4 +40,51 @@ CI runs lint and build on every pull request, and checks the pull request title.
 
 ## Work queue
 
-Tickets live on the GitHub project board https://github.com/users/no0dly/projects/1, with the columns Todo, Ready, In Progress and Done. Tickets in Ready are fully specified and can be picked up. The `/factory` command (`.cursor/commands/factory.md`) runs one ticket from Ready to an open pull request, using `scripts/factory.mjs` for board and branch operations.
+Tickets live on the GitHub project board https://github.com/users/no0dly/projects/1, with the columns Todo, Ready, In Progress and Done, and an Epic field (Initial setup, Frontend, Backend, DB, data exchanging, Deployment). `scripts/factory.mjs` does every board, issue and branch operation.
+
+| Command | Purpose |
+| --- | --- |
+| `/ticket` (`.cursor/commands/ticket.md`) | Turn a rough idea into a well-specified issue, or refine an existing one |
+| `/scout` (`.cursor/commands/scout.md`) | Find real problems in the code and file the ones the owner approves |
+| `/factory` (`.cursor/commands/factory.md`) | Take one Ready ticket to an open pull request |
+
+## Issues
+
+### Title
+
+Lowercase, imperative, at most 60 characters, no trailing period. The title becomes the branch name, so name the change and not the symptom: `add filter by origin on wiki`, `fix draft pool order after reset`.
+
+### Body
+
+```markdown
+## Problem
+<Who is affected and what happens today. For a bug: steps to reproduce, expected result, actual result.>
+
+## Proposed change
+<What should happen instead, described as behavior a user or caller can observe.>
+
+## Acceptance criteria
+- [ ] <one observable, checkable outcome per line>
+
+## Out of scope
+- <related work this ticket deliberately does not do, or "Nothing noted">
+
+## Technical notes
+<Files, routes, routers, tables and translation keys involved, found by reading the code. Whether a migration is needed. Constraints and risks.>
+
+## Open questions
+- <decisions the owner still has to make, or "None">
+```
+
+### Definition of ready
+
+A ticket may move to Ready only when all of these hold:
+
+1. The title and body follow the format above.
+2. Every acceptance criterion can be checked by a test or by using the app, with no judgement calls.
+3. Open questions says "None". Product decisions belong to the owner; agents never invent them.
+4. Technical notes name the real code involved, confirmed by reading it.
+5. It fits in one pull request. Anything bigger is split into separate tickets, each ready on its own.
+6. The Epic is set, and no open issue already covers the same work.
+
+Only the owner moves tickets to Ready, either on the board or by saying so in a `/ticket` or `/scout` session.
