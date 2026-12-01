@@ -30,7 +30,52 @@ CI runs lint and build on every pull request, and checks the pull request title.
 - Match the file you are editing. Styling is Tailwind classes combined with `cn()` from `@/lib/utils`.
 - Every user-facing string goes through `useTranslation()` and `t("key")`. Add each key to both `src/i18n/locales/en/translation.ts` and `src/i18n/locales/ru/translation.ts`, with a real Russian translation.
 - Shared constants belong in `src/types/constants.ts` or the domain's `constants.ts`, not as literals in components.
-- Never commit `.env*` files or secrets. Never apply migrations to a live database.
+- Never commit `.env*` files or secrets. Never change a Supabase project without the owner's approval; see "Database changes".
+
+## Database changes
+
+Writing a migration file in the repository is ordinary code work. Changing a Supabase project is not. That covers applying a migration, running any SQL that writes, inserting or deleting rows (including seed and test data), and changing policies, functions, triggers, auth users, storage or project settings. It applies to the test project as well as production.
+
+### Ask first, every time
+
+Before any change, send the owner a database change request with every section below, then stop and wait. Only an explicit "approved" for that request and that project counts. Approval for the test project never covers production. If the SQL changes after approval, ask again. Never ask the owner to paste a database password or service key into chat.
+
+```markdown
+## Database change request
+
+**Project:** test or production (project ref)
+**Ticket:** #<issue>
+
+### What
+<Migration files to apply, and the full SQL.>
+
+### Why
+<What the ticket needs, and what breaks or stays missing without this change.>
+
+### Impact
+- Objects touched: <tables, columns, indexes, policies, functions, triggers>
+- Rows affected: <count from a read-only SELECT, or "schema only">
+- Locking or downtime: <which statements lock which tables, and for roughly how long>
+- Compatibility: <whether the currently deployed app keeps working once this is applied, and whether the new code works before it is applied>
+
+### Verification
+<The queries or checks that prove it worked, with the expected results.>
+
+### Fallback
+- Backup: <what is copied before applying and how: a schema dump plus a copy of every affected table's rows>
+- Rollback: <the `_down.sql` file, and confirmation it ran cleanly on the test project>
+- Data the rollback cannot restore: <for example dropped columns, and how the backup restores them, or "none">
+- Roll back if: <the verification fails, the SQL errors, or the app logs new errors>
+```
+
+### Rules for the change itself
+
+1. Every migration ships with a `_down.sql` file that undoes it.
+2. Run the migration on the test project first, in this order: up, verify, down, up again. This proves both directions work. Production comes only after that succeeds, and only when the owner says, usually around the deploy of the matching code.
+3. Wrap the SQL in a transaction (`BEGIN` … `COMMIT`) unless a statement cannot run inside one, such as `CREATE INDEX CONCURRENTLY`. Call out any such statement in the request.
+4. Take the backup in the Fallback section before applying. Supabase's own backups depend on the plan, so don't count on them.
+5. After applying, run the verification and report the results. If it fails, run the approved rollback straight away and tell the owner. The approved fallback needs no second approval, but anything outside it does.
+6. Record every applied change, with its project, time and verification result, in the pull request under "Database changes".
 
 ## Git
 

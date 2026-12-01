@@ -23,6 +23,7 @@ Read the code the request touches before asking anything, so the questions are a
 - Find the route, components, hooks, stores, tRPC routers and tables involved, and how they behave today.
 - For a bug, trace the likely cause and note the file and line. Running the unit tests is fine. Do not change code to prove a theory.
 - Note anything that makes the change risky or larger than it looks: a migration, realtime subscriptions, shared components, translations.
+- If it needs a database change, say so under Technical notes: which tables, whether existing rows change, and whether the rollback would lose data. The change itself will need the owner's approval under "Database changes" in `AGENTS.md`.
 
 ## 3. Interview the owner
 

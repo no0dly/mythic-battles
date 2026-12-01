@@ -34,7 +34,7 @@ Tell the user in two or three sentences which ticket you took, the branch, and t
 - Stay inside the ticket. Note unrelated problems you find as follow-ups for the pull request body; do not fix them.
 - Follow `AGENTS.md`: translations in both `en` and `ru`, constants instead of literals, Tailwind with `cn()`, components in the folder of the route that uses them.
 - Add or update Vitest tests for new logic (utils, hooks, stores, routers) and for component behavior the ticket changes.
-- A schema change means a new numbered migration, its `_down` file, and updated `database.types.ts`. Call it out in the pull request; never apply it.
+- A schema change means a new numbered migration, its `_down` file, and updated `database.types.ts`. Writing those files is fine. Applying them to any Supabase project, or writing any data, follows "Database changes" in `AGENTS.md`: send the full database change request, stop, and wait for the owner's explicit approval for that project. If the e2e tests need the change on the test project and approval hasn't come yet, finish everything else, open the PR as a draft with `--draft`, and list the pending request in its body.
 
 ## 5. Verify
 

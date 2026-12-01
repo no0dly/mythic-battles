@@ -2,7 +2,7 @@
 
 Find real problems in the repository and file the ones the owner approves as issues that follow `AGENTS.md`. Read `AGENTS.md` first. Issue and board operations go through `node scripts/factory.mjs`.
 
-You find and report problems here; you do not fix them. Do not edit the repository.
+You find and report problems here; you do not fix them. Do not edit the repository, and never run SQL that writes against any Supabase project. Database checks read the migration files and the code only.
 
 ## Arguments
 
