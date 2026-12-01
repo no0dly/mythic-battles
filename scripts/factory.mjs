@@ -26,6 +26,7 @@ const USAGE = `Usage: node scripts/factory.mjs <command>
   start <issue> [--worktree] Branch from ${CONFIG.baseBranch}, move ticket to In Progress
   move <issue> <status>     Set board status (${Object.keys(CONFIG.project.statuses).join(", ")})
   check                     Run lint, typecheck, test and build; stop at first failure
+  e2e                       Run the Playwright suite (Chromium) per "E2E tests" in AGENTS.md
   clean <issue>             Delete the ticket's worktree after its pull request is open
   search <words...>         Open and closed issues mentioning the words, to catch duplicates
   create --title <t> --body-file <f> [--epic <e>] [--status <s>] [--label <l>]...
@@ -420,9 +421,9 @@ function clean(issueNumber) {
   return { number: issueNumber, removed };
 }
 
-function check() {
+function check(steps = CONFIG.checks) {
   const results = [];
-  for (const { name, command } of CONFIG.checks) {
+  for (const { name, command } of steps) {
     process.stderr.write(`\n=== ${name}: ${command}\n`);
     const [executable, ...args] = command.split(" ");
     const result = run(executable, args, {
@@ -457,6 +458,9 @@ function main() {
       break;
     case "check":
       output = check();
+      break;
+    case "e2e":
+      output = check([CONFIG.e2e]);
       break;
     case "clean":
       output = clean(parseIssueNumber(args[0]));

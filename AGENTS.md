@@ -27,7 +27,15 @@ CI runs lint and build on every pull request, and checks the pull request title.
 
 ## Conventions
 
-- Match the file you are editing. Styling is Tailwind classes combined with `cn()` from `@/lib/utils`.
+- Match the file you are editing.
+
+### UI and styling
+
+- **Build UI from shadcn/ui first.** Use the component from `@/components/ui` (button, input, textarea, select, checkbox, form, dialog, drawer, popover, dropdown-menu, tooltip, tabs, card, badge, alert, skeleton, separator, command, combobox, multi-select, sonner toasts, and so on) instead of a raw `<button>`, `<input>`, `<select>`, `<dialog>` or a hand-built equivalent.
+- **Add missing components with the shadcn CLI**, not by hand: `pnpm dlx shadcn@latest add <component>`. `components.json` configures the new-york style and the `@magicui` registry. Change how a shared component looks by adding a `cva` variant in `src/components/ui`, as `badge` does with `cardOrigin`. Don't fork it inside a feature folder.
+- **Style layout and spacing with Tailwind classes**: flex, grid, gap, padding, sizing, responsive prefixes (`sm:`, `md:`, `lg:`) and `dark:`. Combine conditional classes with `cn()` from `@/lib/utils`. Use the theme tokens (`bg-background`, `text-muted-foreground`, `border`) instead of raw colors where a token exists.
+- **No new CSS modules and no inline styles.** An inline `style` is allowed only for values computed at runtime that a class cannot express, such as virtual-list offsets or a dynamic image URL. The existing `*.module.css` files and raw HTML controls are older code to leave alone or migrate when a ticket touches them, not patterns to copy.
+- Icons come from `lucide-react`.
 - Every user-facing string goes through `useTranslation()` and `t("key")`. Add each key to both `src/i18n/locales/en/translation.ts` and `src/i18n/locales/ru/translation.ts`, with a real Russian translation.
 - Shared constants belong in `src/types/constants.ts` or the domain's `constants.ts`, not as literals in components.
 - Never commit `.env*` files or secrets. Never change a Supabase project without the owner's approval; see "Database changes".
@@ -76,6 +84,23 @@ Before any change, send the owner a database change request with every section b
 4. Take the backup in the Fallback section before applying. Supabase's own backups depend on the plan, so don't count on them.
 5. After applying, run the verification and report the results. If it fails, run the approved rollback straight away and tell the owner. The approved fallback needs no second approval, but anything outside it does.
 6. Record every applied change, with its project, time and verification result, in the pull request under "Database changes".
+
+## E2E tests
+
+Playwright tests in `e2e/` run against the **production** Supabase project, because there is no separate test project. `playwright.config.ts` runs them on its own dev server (port 3100, never reused), refuses to start without `E2E_ALLOW_PRODUCTION=true`, and refuses if any admin database credential is in the environment. Against production, tests run one at a time.
+
+Configuration lives in `.env.test`, which is gitignored: the public Supabase URL and publishable key, `E2E_ALLOW_PRODUCTION=true`, and `E2E_USER_A_EMAIL`, `E2E_USER_A_PASSWORD`, `E2E_USER_B_EMAIL`, `E2E_USER_B_PASSWORD`. Run the suite with `node scripts/factory.mjs e2e`.
+
+Real players share this database, so every test follows these rules:
+
+1. **Sign in only as the e2e accounts**, through `signInAs(page, "a" | "b")` from `e2e/support/accounts.ts`. Never use any other account, an admin key, or SQL. Every write then goes through row-level security as a test account, so a test can change no more than a real player could.
+2. **Touch only e2e data.** Friend requests, game invitations, drafts and sessions go between account A and account B only. Never click, invite, request or message a real user, even one that shows up in search or on the leaderboard.
+3. **Undo what you create.** Clean up through the app in `afterEach` or `afterAll`: cancel invitations, remove friendships, unpublish shared drafts, cancel reset requests. Write each test so it still passes when an earlier run left data behind.
+4. **Avoid what the app can't undo.** Finishing games, changing statistics, and anything that puts the e2e accounts on the public leaderboard needs the ticket to ask for it explicitly. Prefer asserting on the state just before the irreversible step.
+5. **Read-only tests stay read-only.** Public-page tests (wiki, share, home, language) must not sign in or write.
+6. **Name what you create.** Any free text a test writes, such as a display name or a slug, starts with `e2e-`, so it can be found and cleaned up later.
+
+If a test leaves data it can't clean up through the app, report what and where. Removing it is a database change and needs a database change request.
 
 ## Git
 
