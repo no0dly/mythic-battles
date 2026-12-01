@@ -1,32 +1,60 @@
+import { existsSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
 
-/**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
- */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
+const E2E_ENV_FILE = '.env.test';
+const E2E_PORT = 3100;
+const E2E_BASE_URL = `http://localhost:${E2E_PORT}`;
+const PRODUCTION_SUPABASE_URL = 'https://xlzywbaaazcbkghoywse.supabase.co';
+
+if (existsSync(E2E_ENV_FILE)) {
+  process.loadEnvFile(E2E_ENV_FILE);
+}
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+if (!supabaseUrl || !supabaseKey) {
+  throw new Error(
+    `E2E tests need NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in ${E2E_ENV_FILE} or the environment.`,
+  );
+}
+
+// Tests write only as the e2e accounts, through row-level security. An admin key would bypass that.
+const privilegedKeys = Object.keys(process.env).filter((name) =>
+  /SERVICE_ROLE|SECRET_KEY|DB_PASSWORD|DATABASE_URL/i.test(name),
+);
+if (privilegedKeys.length > 0) {
+  throw new Error(
+    `E2E tests refuse to run with privileged database credentials in the environment: ${privilegedKeys.join(', ')}.`,
+  );
+}
+
+const isProduction =
+  supabaseUrl.replace(/\/+$/, '') === PRODUCTION_SUPABASE_URL;
+if (isProduction && process.env.E2E_ALLOW_PRODUCTION !== 'true') {
+  throw new Error(
+    'E2E tests are pointed at the production Supabase project. Set E2E_ALLOW_PRODUCTION=true to confirm, and follow "E2E tests" in AGENTS.md.',
+  );
+}
 
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
   testDir: './e2e',
-  /* Run tests in files in parallel */
-  fullyParallel: true,
+  /* The e2e accounts are shared, so against production tests run one at a time to avoid racing each other. */
+  fullyParallel: !isProduction,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
   /* Retry on CI only */
   retries: process.env.CI ? 2 : 0,
-  /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 : undefined,
+  workers: process.env.CI || isProduction ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
-    baseURL: 'http://localhost:3000',
+    baseURL: E2E_BASE_URL,
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
@@ -70,14 +98,14 @@ export default defineConfig({
     // },
   ],
 
-  /* Run your local dev server before starting the tests */
+  /* Its own port and never reused, so a dev server already running against production can't serve the tests. */
   webServer: {
-    command: 'pnpm dev',
-    url: 'http://localhost:3000',
-    reuseExistingServer: !process.env.CI,
+    command: `pnpm dev --port ${E2E_PORT}`,
+    url: E2E_BASE_URL,
+    reuseExistingServer: false,
     env: {
-      NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://example.supabase.co',
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'public-anon-key',
+      NEXT_PUBLIC_SUPABASE_URL: supabaseUrl,
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: supabaseKey,
     },
   },
 });

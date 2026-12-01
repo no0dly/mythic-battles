@@ -1,0 +1,38 @@
+{
+  "repo": "no0dly/mythic-battles",
+  "baseBranch": "main",
+  "maxInProgress": 3,
+  "worktreeRoot": "../mythic-battles-worktrees",
+  "project": {
+    "owner": "no0dly",
+    "number": 1,
+    "id": "PVT_kwHOAIXpn84BGm7S",
+    "statusFieldId": "PVTSSF_lAHOAIXpn84BGm7Szg3msDI",
+    "statuses": {
+      "Todo": "f75ad846",
+      "Ready": "b9176d03",
+      "In Progress": "47fc9ee4",
+      "Done": "98236657"
+    },
+    "epicFieldId": "PVTSSF_lAHOAIXpn84BGm7Szg3nHYI",
+    "epics": {
+      "Initial setup": "58db8800",
+      "Frontend": "d9741e10",
+      "Backend": "6a1ec06b",
+      "DB": "21fe8c9e",
+      "data exchanging": "8b5e2d7a",
+      "Deployment": "4aa0a2e8"
+    }
+  },
+  "issueLabels": ["bug", "enhancement", "documentation"],
+  "checks": [
+    { "name": "lint", "command": "pnpm run lint" },
+    { "name": "typecheck", "command": "pnpm exec tsc --noEmit" },
+    { "name": "test", "command": "pnpm exec vitest run" },
+    { "name": "build", "command": "pnpm run build" }
+  ],
+  "e2e": {
+    "name": "e2e",
+    "command": "pnpm exec playwright test --project=chromium --reporter=line"
+  }
+}
