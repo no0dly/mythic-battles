@@ -1,0 +1,24 @@
+{
+  "repo": "no0dly/mythic-battles",
+  "baseBranch": "main",
+  "maxInProgress": 3,
+  "worktreeRoot": "../mythic-battles-worktrees",
+  "project": {
+    "owner": "no0dly",
+    "number": 1,
+    "id": "PVT_kwHOAIXpn84BGm7S",
+    "statusFieldId": "PVTSSF_lAHOAIXpn84BGm7Szg3msDI",
+    "statuses": {
+      "Todo": "f75ad846",
+      "Ready": "b9176d03",
+      "In Progress": "47fc9ee4",
+      "Done": "98236657"
+    }
+  },
+  "checks": [
+    { "name": "lint", "command": "pnpm run lint" },
+    { "name": "typecheck", "command": "pnpm exec tsc --noEmit" },
+    { "name": "test", "command": "pnpm exec vitest run" },
+    { "name": "build", "command": "pnpm run build" }
+  ]
+}
