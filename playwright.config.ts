@@ -1,12 +1,29 @@
+import { existsSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
 
-/**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
- */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
+const E2E_ENV_FILE = '.env.test';
+const E2E_PORT = 3100;
+const E2E_BASE_URL = `http://localhost:${E2E_PORT}`;
+const PRODUCTION_SUPABASE_URL = 'https://xlzywbaaazcbkghoywse.supabase.co';
+
+if (existsSync(E2E_ENV_FILE)) {
+  process.loadEnvFile(E2E_ENV_FILE);
+}
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+// E2E tests sign in and write data, so they must never reach the production project.
+if (!supabaseUrl || !supabaseKey) {
+  throw new Error(
+    `E2E tests need NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY for the test Supabase project, in ${E2E_ENV_FILE} or the environment.`,
+  );
+}
+if (supabaseUrl.replace(/\/+$/, '') === PRODUCTION_SUPABASE_URL) {
+  throw new Error(
+    'E2E tests are pointed at the production Supabase project. Use the test project instead.',
+  );
+}
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -26,7 +43,7 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
-    baseURL: 'http://localhost:3000',
+    baseURL: E2E_BASE_URL,
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
@@ -70,14 +87,14 @@ export default defineConfig({
     // },
   ],
 
-  /* Run your local dev server before starting the tests */
+  /* Its own port and never reused, so a dev server already running against production can't serve the tests. */
   webServer: {
-    command: 'pnpm dev',
-    url: 'http://localhost:3000',
-    reuseExistingServer: !process.env.CI,
+    command: `pnpm dev --port ${E2E_PORT}`,
+    url: E2E_BASE_URL,
+    reuseExistingServer: false,
     env: {
-      NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://example.supabase.co',
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'public-anon-key',
+      NEXT_PUBLIC_SUPABASE_URL: supabaseUrl,
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: supabaseKey,
     },
   },
 });
