@@ -1,6 +1,6 @@
 # Factory
 
-Take one ticket from the project board to an open pull request. Read `AGENTS.md` first; it holds the repository's conventions. Board and branch operations go through `node scripts/factory.mjs`, which prints JSON. Never edit board fields by hand with raw IDs.
+Take one ticket from the project board to a merged pull request, then report with screenshots and video. Read `AGENTS.md` first; it holds the repository's conventions. Board and branch operations go through `node scripts/factory.mjs`, which prints JSON. Never edit board fields by hand with raw IDs.
 
 ## Arguments
 
@@ -71,6 +71,17 @@ Run `node scripts/factory.mjs e2e`. It runs against production, so read "E2E tes
 - The suite has failures that predate this factory. Don't fix failures in specs unrelated to the ticket. List them in the pull request under Testing as pre-existing.
 - If `.env.test` has no e2e account credentials, the signed-in tests skip. Say so in the pull request rather than signing in some other way.
 
+### Capture the UI
+
+Skip this when the diff changes nothing a user sees. Otherwise write `e2e/media/<issue>-<slug>.spec.ts` and commit it with the pull request:
+
+- One test walks the feature from start to end, so its video shows the whole flow. Sign in with `signInAs` when the feature needs it, and follow "E2E tests" in `AGENTS.md`, including undoing what the script creates.
+- Save a screenshot of every screen the ticket changed, in English (`?lng=en`) and Russian (`?lng=ru`), at the desktop size and at a mobile size (`page.setViewportSize({ width: 390, height: 844 })`). Use `page.screenshot({ path: test.info().outputPath("<nn>-<screen>-<lang>-<desktop|mobile>.png"), fullPage: true })`, so files sort in flow order.
+- Before each screenshot, assert on content that only appears once the screen's data has loaded, such as a non-zero card count or a specific row. A visible frame alone isn't enough, because data arrives after it.
+- Open every screenshot you report and check it shows the feature, not a loading or empty state.
+
+Run `node scripts/factory.mjs media <issue>`. It saves the screenshots and a `.webm` video per test outside the repository and prints their paths. If it fails, fix the script, unless it exposed a real bug in the ticket's code. If the e2e accounts are missing and a signed-in screen can't be captured, capture what you can and say so in the report.
+
 ## 6. Commit and open the pull request
 
 1. Commit with a Conventional Commit message: lowercase subject, no trailing period, `feat` or `fix` as appropriate. The commit-msg hook runs commitlint, so fix the message if it rejects it.
@@ -95,6 +106,7 @@ Closes #<issue>
 - Checks: lint, typecheck, unit tests, build
 - Code review: <findings per axis and how each was resolved>
 - E2E: <specs that passed, specs skipped and why, pre-existing failures>
+- Media: <number of screenshots and videos captured, or "no UI change">
 
 ## Council review
 
@@ -113,10 +125,25 @@ Rounds: <n>
 <out-of-scope problems noticed, or "None">
 ```
 
-Do not merge. Leave the ticket In Progress. It moves to Done when the owner merges and the issue closes.
+## 7. Merge
 
-With `--worktree`, once the pull request is open and pushed, run `node scripts/factory.mjs clean <issue>` from the main checkout to delete the worktree folder. The branch stays.
+Wait for the pull request's checks with `gh pr checks <pr> --watch`. Merge without asking only when all of these hold:
 
-## 7. Report
+- Every quality gate passed, and the pull request is not a draft.
+- Every check passes. The one exception is "Playwright Tests" while #155 is open, and only if it fails the same way on `main`.
+- The pull request needs no database change, or the owner approved it and it was applied to production with its verification passing, as recorded under "Database changes".
 
-End with the pull request link, the ticket number and title, the result of each gate including the final council scores, and any follow-ups or questions. Keep it short.
+Then run `gh pr merge <pr> --merge`. The repository uses merge commits. Run `node scripts/factory.mjs show <issue>` to confirm the issue closed and the ticket reached Done, and `node scripts/factory.mjs move <issue> Done` if it didn't. Switch the main checkout back to `main` and pull. With `--worktree`, run `node scripts/factory.mjs clean <issue>` from the main checkout; the branch stays.
+
+If any condition fails, don't merge. Leave the pull request open and the ticket In Progress, and give the reason in the report.
+
+## 8. Report
+
+Report in the chat:
+
+- The pull request link, and whether it was merged or why not.
+- The ticket number and title, and two or three sentences on what changed for users.
+- The result of each gate, including the final council scores.
+- Every screenshot, shown inline as a Markdown image with its absolute path, for example `![profile, en, desktop](C:/projects/mythic-battles-media/158/.../01-profile-en-desktop.png)`, grouped by screen.
+- A link to each video file.
+- Follow-ups and open questions.

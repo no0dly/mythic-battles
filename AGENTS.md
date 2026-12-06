@@ -100,7 +100,8 @@ If a test leaves data it can't clean up through the app, report what and where. 
 
 - Branch names are `<issue number>-<kebab-case title>`, for example `149-add-filter-by-origin-on-wiki`.
 - Commits and pull request titles follow Conventional Commits with a lowercase subject and no trailing period: `feat: add filter by origin on wiki page`, `fix(drafts): keep pool order after reset`. Allowed types are feat, fix, docs, style, refactor, perf, test, chore, ci, build and revert.
-- Pull requests target `main`. Never push to `main` directly, and never merge a pull request. The owner merges.
+- Pull requests target `main`. Never push to `main` directly.
+- An agent merges its own `/factory` pull request, with a merge commit, only when every condition in step 7 of `.cursor/commands/factory.md` holds. The owner merges every other pull request.
 
 ## Work queue
 
@@ -110,7 +111,7 @@ Tickets live on the GitHub project board https://github.com/users/no0dly/project
 | --- | --- |
 | `/ticket` (`.cursor/commands/ticket.md`) | Turn a rough idea into a well-specified issue, or refine an existing one |
 | `/scout` (`.cursor/commands/scout.md`) | Find real problems in the code and file the ones the owner approves |
-| `/factory` (`.cursor/commands/factory.md`) | Take one Ready ticket to an open pull request |
+| `/factory` (`.cursor/commands/factory.md`) | Take one Ready ticket to a merged pull request, and report with screenshots and video |
 
 ## Issues
 

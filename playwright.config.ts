@@ -37,6 +37,10 @@ if (isProduction && process.env.E2E_ALLOW_PRODUCTION !== 'true') {
   );
 }
 
+const MEDIA_TESTS = '**/media/**';
+// Set only by `node scripts/factory.mjs media`, so CI and the normal e2e run never execute capture scripts.
+const mediaDir = process.env.MEDIA_DIR;
+
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
@@ -64,18 +68,32 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      testIgnore: MEDIA_TESTS,
       use: { ...devices['Desktop Chrome'] },
     },
 
     {
       name: 'firefox',
+      testIgnore: MEDIA_TESTS,
       use: { ...devices['Desktop Firefox'] },
     },
 
     {
       name: 'webkit',
+      testIgnore: MEDIA_TESTS,
       use: { ...devices['Desktop Safari'] },
     },
+
+    ...(mediaDir
+      ? [
+          {
+            name: 'media',
+            testMatch: MEDIA_TESTS,
+            outputDir: mediaDir,
+            use: { ...devices['Desktop Chrome'], video: 'on' as const },
+          },
+        ]
+      : []),
 
     /* Test against mobile viewports. */
     // {
