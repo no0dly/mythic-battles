@@ -6,6 +6,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,13 +28,18 @@ const USAGE = `Usage: node scripts/factory.mjs <command>
   move <issue> <status>     Set board status (${Object.keys(CONFIG.project.statuses).join(", ")})
   check                     Run lint, typecheck, test and build; stop at first failure
   e2e                       Run the Playwright suite (Chromium) per "E2E tests" in AGENTS.md
+  media <issue>             Run e2e/media/<issue>-*.spec.ts, saving screenshots and videos outside the repo
   clean <issue>             Delete the ticket's worktree after its pull request is open
   search <words...>         Open and closed issues mentioning the words, to catch duplicates
   create --title <t> --body-file <f> [--epic <e>] [--status <s>] [--label <l>]...
                             Create an issue assigned to you and place it on the board
   epic <issue> <epic>       Set the board Epic (${Object.keys(CONFIG.project.epics).join(", ")})`;
 
-function run(command, args, { cwd = ROOT, allowFailure = false, inherit = false } = {}) {
+function run(
+  command,
+  args,
+  { cwd = ROOT, allowFailure = false, inherit = false, env } = {},
+) {
   // pnpm is a .cmd shim on Windows, which only a shell can launch.
   const useShell = IS_WINDOWS && command !== "gh" && command !== "git";
   const options = {
@@ -41,6 +47,7 @@ function run(command, args, { cwd = ROOT, allowFailure = false, inherit = false 
     encoding: "utf8",
     shell: useShell,
     stdio: inherit ? "inherit" : "pipe",
+    env: env ? { ...process.env, ...env } : process.env,
   };
   const result = useShell
     ? spawnSync([command, ...args].join(" "), options)
@@ -440,6 +447,47 @@ function check(steps = CONFIG.checks) {
   return { passed: true, results };
 }
 
+function listFiles(dir) {
+  return readdirSync(dir, { recursive: true })
+    .map((name) => join(dir, String(name)))
+    .filter((path) => statSync(path).isFile());
+}
+
+function media(issueNumber) {
+  const specDir = join(ROOT, "e2e", "media");
+  const specs = existsSync(specDir)
+    ? readdirSync(specDir).filter(
+        (name) => name.startsWith(`${issueNumber}-`) && name.endsWith(".spec.ts"),
+      )
+    : [];
+  if (specs.length === 0) {
+    throw new Error(`No capture script found: add e2e/media/${issueNumber}-<name>.spec.ts`);
+  }
+
+  const dir = resolve(ROOT, CONFIG.mediaRoot, String(issueNumber));
+  rmSync(dir, { recursive: true, force: true });
+  const result = run(
+    "pnpm",
+    [
+      "exec",
+      "playwright",
+      "test",
+      "--project=media",
+      "--reporter=line",
+      ...specs.map((name) => `e2e/media/${name}`),
+    ],
+    { allowFailure: true, inherit: true, env: { MEDIA_DIR: dir } },
+  );
+
+  const files = existsSync(dir) ? listFiles(dir) : [];
+  return {
+    passed: result.status === 0,
+    dir,
+    screenshots: files.filter((path) => path.endsWith(".png")),
+    videos: files.filter((path) => path.endsWith(".webm")),
+  };
+}
+
 function main() {
   const [command, ...args] = process.argv.slice(2);
   let output;
@@ -461,6 +509,9 @@ function main() {
       break;
     case "e2e":
       output = check([CONFIG.e2e]);
+      break;
+    case "media":
+      output = media(parseIssueNumber(args[0]));
       break;
     case "clean":
       output = clean(parseIssueNumber(args[0]));

@@ -3,6 +3,7 @@
   "baseBranch": "main",
   "maxInProgress": 3,
   "worktreeRoot": "../mythic-battles-worktrees",
+  "mediaRoot": "../mythic-battles-media",
   "project": {
     "owner": "no0dly",
     "number": 1,
