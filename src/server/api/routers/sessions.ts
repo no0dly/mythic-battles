@@ -11,6 +11,7 @@ import {
   ALL_VALUE,
   SOLO_PRACTICE_PLAYER_ID,
   GAME_MODE,
+  BAN_MODE,
 } from "@/types/constants";
 import {
   fetchPlayersMap,
@@ -19,7 +20,7 @@ import {
 } from "./sessions/helpers";
 import { resolveSessionPlayers, initialPlayerScores } from "./sessions/players";
 import { participantFilter, withLegacyColumnFallback } from "../participants";
-import { zGameMode } from "../schemas";
+import { zBanMode, zExcludedCardIds, zGameMode } from "../schemas";
 import { isMultiplayerMode } from "@/utils/drafts/turnOrder";
 import type { SessionWithPlayers } from "./sessions/types";
 import type { AppRouter } from "../root";
@@ -193,11 +194,13 @@ export const sessionsRouter = router({
         maps: z
           .array(z.union([z.string(), z.literal(ALL_VALUE)]))
           .default(DEFAULT_DRAFT_SETTINGS.maps),
+        excluded_card_ids: zExcludedCardIds.default([]),
+        ban_mode: zBanMode.default(BAN_MODE.NONE),
       })
     )
     .mutation(async ({ ctx, input }) => {
       const userId = ctx.session.user.id;
-      const { mode, user_allowed_points, draft_size, gods_amount, titans_amount, troop_attachment_amount, origins, maps } = input;
+      const { mode, user_allowed_points, draft_size, gods_amount, titans_amount, troop_attachment_amount, origins, maps, excluded_card_ids, ban_mode } = input;
       const isMultiplayer = isMultiplayerMode(mode);
       const requestedOpponents = input.opponentIds ?? (input.opponentId ? [input.opponentId] : []);
 
@@ -279,6 +282,8 @@ export const sessionsRouter = router({
               troop_attachment_amount,
               origins,
               maps,
+              excluded_card_ids,
+              ban_mode,
             },
           } as never)
           .select()
@@ -307,6 +312,7 @@ export const sessionsRouter = router({
           troop_attachment_amount,
           origins,
           maps,
+          excluded_card_ids,
           player1_id: players.player1Id,
           player2_id: players.player2Id,
           mode,

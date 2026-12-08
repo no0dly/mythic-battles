@@ -18,7 +18,8 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { useOwnedOrigins } from "@/hooks";
+import { useOwnedOrigins, useUserProfile } from "@/hooks";
+import { UnitBanPicker } from "@/components/UnitBanPicker";
 import { ALL_CARD_ORIGINS, CARD_ORIGIN_FULL_NAME, COLLECTION_SECTION_ID } from "@/types/constants";
 import type { CardOrigin } from "@/types/database.types";
 import { getCollectionSchema, type CollectionFormValues } from "./constants";
@@ -27,15 +28,16 @@ const SKELETON_ROWS = 6;
 
 interface CollectionFormProps {
   initialOrigins: CardOrigin[];
+  initialExcludedIds: string[];
 }
 
-function CollectionForm({ initialOrigins }: CollectionFormProps) {
+function CollectionForm({ initialOrigins, initialExcludedIds }: CollectionFormProps) {
   const { t } = useTranslation();
   const utils = api.useUtils();
 
   const form = useForm<CollectionFormValues>({
     resolver: zodResolver(getCollectionSchema(t)),
-    defaultValues: { owned_origins: initialOrigins },
+    defaultValues: { owned_origins: initialOrigins, excluded_card_ids: initialExcludedIds },
   });
   const ownedOrigins = useWatch({ control: form.control, name: "owned_origins" });
 
@@ -90,6 +92,21 @@ function CollectionForm({ initialOrigins }: CollectionFormProps) {
             </FormItem>
           )}
         />
+        <div className="space-y-2">
+          <h3 className="text-sm font-medium">{t("banListUnitsTitle")}</h3>
+          <p className="text-sm text-muted-foreground">{t("banListUnitsDescription")}</p>
+          <FormField
+            control={form.control}
+            name="excluded_card_ids"
+            render={({ field }) => (
+              <UnitBanPicker
+                origins={ALL_CARD_ORIGINS.filter((origin) => ownedOrigins.includes(origin))}
+                excludedIds={field.value}
+                onChange={field.onChange}
+              />
+            )}
+          />
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button type="button" variant="outline" onClick={() => setAll(ALL_CARD_ORIGINS)}>
             {t("collectionSelectAll")}
@@ -114,6 +131,7 @@ function CollectionForm({ initialOrigins }: CollectionFormProps) {
 export function CollectionSection() {
   const { t } = useTranslation();
   const { ownedOrigins, isLoading, isError } = useOwnedOrigins();
+  const { user } = useUserProfile();
 
   return (
     <Card id={COLLECTION_SECTION_ID} className="scroll-mt-20">
@@ -133,7 +151,10 @@ export function CollectionSection() {
             <AlertDescription>{t("collectionLoadError")}</AlertDescription>
           </Alert>
         ) : (
-          <CollectionForm initialOrigins={ownedOrigins} />
+          <CollectionForm
+            initialOrigins={ownedOrigins}
+            initialExcludedIds={user?.excluded_card_ids ?? []}
+          />
         )}
       </CardContent>
     </Card>

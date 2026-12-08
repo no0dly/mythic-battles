@@ -22,6 +22,7 @@ const mockUser: UserProfile = {
   created_at: "2024-01-01T00:00:00Z",
   updated_at: "2024-01-01T00:00:00Z",
   owned_origins: null,
+  excluded_card_ids: [],
 };
 
 const createMockContext = (overrides = {}) => ({
@@ -449,3 +450,85 @@ describe("usersRouter", () => {
 
 });
 
+
+describe("usersRouter ban lists", () => {
+  const FRIEND_UUID = "6f1c2a8e-3b4d-4e5f-8a9b-0c1d2e3f4a5b";
+  const STRANGER_UUID = "7a2b3c4d-5e6f-4a1b-8c9d-0e1f2a3b4c5d";
+  const CARD_UUID = "8b3c4d5e-6f7a-4b2c-9d0e-1f2a3b4c5d6e";
+
+  const createBanListContext = (rows: Array<Pick<UserProfile, "id" | "display_name" | "excluded_card_ids">>) => {
+    const friendshipsQuery = vi.fn(() => ({
+      or: vi.fn(() => ({
+        eq: vi.fn(() => ({
+          data: [{ user_id: TEST_USER_UUID, friend_id: FRIEND_UUID, status: "accepted" }],
+          error: null,
+        })),
+      })),
+    }));
+    const usersIn = vi.fn(() => ({ data: rows, error: null }));
+    const from = vi.fn((table: string) =>
+      table === "friendships"
+        ? { select: friendshipsQuery }
+        : { select: vi.fn(() => ({ in: usersIn })) }
+    );
+    return { ctx: createMockContext({ supabase: { from } }) as any, from, usersIn };
+  };
+
+  it("returns the caller's own list without checking friendships", async () => {
+    const { ctx, from } = createBanListContext([
+      { id: TEST_USER_UUID, display_name: "Me", excluded_card_ids: [CARD_UUID] },
+    ]);
+
+    const result = await usersRouter.createCaller(ctx).getBanLists({ user_ids: [TEST_USER_UUID] });
+
+    expect(result).toEqual([{ user_id: TEST_USER_UUID, display_name: "Me", excluded_card_ids: [CARD_UUID] }]);
+    expect(from).not.toHaveBeenCalledWith("friendships");
+  });
+
+  it("returns friends' lists in the requested order", async () => {
+    const { ctx } = createBanListContext([
+      { id: TEST_USER_UUID, display_name: "Me", excluded_card_ids: [] },
+      { id: FRIEND_UUID, display_name: "Anya", excluded_card_ids: [CARD_UUID] },
+    ]);
+
+    const result = await usersRouter
+      .createCaller(ctx)
+      .getBanLists({ user_ids: [FRIEND_UUID, TEST_USER_UUID] });
+
+    expect(result.map((list) => list.display_name)).toEqual(["Anya", "Me"]);
+  });
+
+  it("forbids reading someone who isn't a friend", async () => {
+    const { ctx, usersIn } = createBanListContext([]);
+
+    await expect(
+      usersRouter.createCaller(ctx).getBanLists({ user_ids: [FRIEND_UUID, STRANGER_UUID] })
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(usersIn).not.toHaveBeenCalled();
+  });
+
+  it("rejects anonymous callers", async () => {
+    const { ctx } = createBanListContext([]);
+
+    await expect(
+      usersRouter.createCaller({ ...ctx, session: null }).getBanLists({ user_ids: [TEST_USER_UUID] })
+    ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+
+  it("saves the caller's own ban list without duplicates and rejects non-uuid ids", async () => {
+    const eq = vi.fn(() => ({
+      select: vi.fn(() => ({ single: vi.fn(() => ({ data: mockUser, error: null })) })),
+    }));
+    const update = vi.fn(() => ({ eq }));
+    const ctx = createMockContext({ supabase: { from: vi.fn(() => ({ update })) } }) as any;
+    const caller = usersRouter.createCaller(ctx);
+
+    await caller.updateProfile({ excluded_card_ids: [CARD_UUID, CARD_UUID] });
+
+    expect(update).toHaveBeenCalledWith({ excluded_card_ids: [CARD_UUID] });
+    expect(eq).toHaveBeenCalledWith("id", TEST_USER_UUID);
+    await expect(caller.updateProfile({ excluded_card_ids: ["not-a-uuid"] })).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+    });
+  });
+});

@@ -248,6 +248,7 @@ export const draftResetRequestsRouter = router({
         troop_attachment_amount: settings.troop_attachment_amount,
         origins,
         maps: settings.maps,
+        excluded_card_ids: settings.excluded_card_ids ?? [],
       };
 
       const poolResult = generateDraftPool(cards, config);

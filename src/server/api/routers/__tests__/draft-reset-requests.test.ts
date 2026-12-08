@@ -463,6 +463,66 @@ describe("draftResetRequestsRouter.acceptReset", () => {
     expect(capturedDraftPool).not.toContain("companion-1");
   });
 
+  it("keeps the game's saved ban list when the pool is regenerated", async () => {
+    const RUNS = 15;
+    for (let run = 0; run < RUNS; run++) {
+      let capturedDraftPool: string[] = [];
+      let draftsCallCount = 0;
+      let gamesCallCount = 0;
+      const from = vi.fn((table: string) => {
+        switch (table) {
+          case "draft_reset_requests": {
+            const single = vi.fn(() => ({ data: createResetRequest(), error: null }));
+            return { select: vi.fn(() => ({ eq: vi.fn(() => ({ single })) })), ...makeUpdateChain() };
+          }
+          case "drafts": {
+            draftsCallCount++;
+            if (draftsCallCount === 1) {
+              const single = vi.fn(() => ({
+                data: { player1_id: TEST_USER_ID, player2_id: OTHER_USER_ID, game_id: TEST_GAME_ID },
+                error: null,
+              }));
+              return { select: vi.fn(() => ({ eq: vi.fn(() => ({ single })) })) };
+            }
+            return {
+              update: vi.fn((data: any) => {
+                capturedDraftPool = data.draft_pool;
+                return { eq: vi.fn(() => ({})) };
+              }),
+            };
+          }
+          case "games": {
+            gamesCallCount++;
+            if (gamesCallCount === 1) {
+              const single = vi.fn(() => ({
+                data: { draft_settings: { ...DRAFT_SETTINGS, excluded_card_ids: ["card-1"] } },
+                error: null,
+              }));
+              return { select: vi.fn(() => ({ eq: vi.fn(() => ({ single })) })) };
+            }
+            return makeUpdateChain();
+          }
+          case "cards":
+            return {
+              select: vi.fn(() => ({ data: [makeCard("card-1"), makeCard("card-2")], error: null })),
+            };
+          case "maps":
+            return { select: vi.fn(() => ({ data: [], error: null })) };
+          default:
+            throw new Error(`Unexpected table: ${table}`);
+        }
+      });
+      const caller = draftResetRequestsRouter.createCaller({
+        supabase: { from },
+        session: { user: { id: OTHER_USER_ID } },
+      } as any);
+
+      await caller.acceptReset({ reset_request_id: TEST_REQUEST_ID });
+
+      expect(capturedDraftPool).toEqual(["card-2"]);
+    }
+  });
+
   it("throws NOT_FOUND when reset request does not exist", async () => {
     const { ctx } = createAcceptResetContext({
       request: null,

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { router, publicProcedure, protectedProcedure } from "../trpc";
 import { TRPCError } from "@trpc/server";
 import type { Draft, Card, GameMap, DraftHistory, DraftPick, DraftSettings, CardOrigin, DraftResetRequest, DraftReadyCheck, GameInvitation } from "@/types/database.types";
-import { zUuid } from "../schemas";
+import { zExcludedCardIds, zUuid } from "../schemas";
 import {
   DRAFT_STATUS,
   DEFAULT_DRAFT_SETTINGS,
@@ -62,6 +62,7 @@ export const draftsRouter = router({
         origins: z
           .array(z.union([z.enum(Object.values(CARD_ORIGIN) as [CardOrigin, ...CardOrigin[]]), z.literal(ALL_VALUE)]))
           .default(DEFAULT_DRAFT_SETTINGS.origins),
+        excluded_card_ids: zExcludedCardIds.default([]),
         player1_id: zUuid.optional(),
       })
     )
@@ -93,6 +94,7 @@ export const draftsRouter = router({
         troop_attachment_amount: input.troop_attachment_amount,
         origins: input.origins,
         maps: DEFAULT_DRAFT_SETTINGS.maps,
+        excluded_card_ids: input.excluded_card_ids,
       };
 
       // Generate draft pool
@@ -254,6 +256,7 @@ export const draftsRouter = router({
         maps: z
           .array(z.union([z.string(), z.literal(ALL_VALUE)]))
           .default(DEFAULT_DRAFT_SETTINGS.maps),
+        excluded_card_ids: zExcludedCardIds.default([]),
         player1_id: zUuid.optional(),
         player2_id: zUuid.optional(),
         mode: zGameMode.default(GAME_MODE.ONE_VS_ONE),
@@ -273,6 +276,7 @@ export const draftsRouter = router({
         titans_amount: input.titans_amount,
         troop_attachment_amount: input.troop_attachment_amount,
         origins: input.origins,
+        excluded_card_ids: input.excluded_card_ids,
       });
 
       // Step 2: Create draft record with the generated pool

@@ -5,7 +5,7 @@ import {
   selectRandomMapSide,
 } from "../drafts/draftPoolGenerator";
 import type { Card, GameMap } from "@/types/database.types";
-import { ALL_VALUE, CARD_ORIGIN, CARD_TYPES } from "@/types/constants";
+import { ALL_VALUE, CARD_ORIGIN, CARD_TYPES, DRAFT_POOL_ERROR } from "@/types/constants";
 import type { DraftPoolConfig } from "@/types/draft-settings.types";
 
 const makeCard = (
@@ -288,5 +288,39 @@ describe("selectRandomMapSide", () => {
     expect(sides.has("A")).toBe(true);
     expect(sides.has("B")).toBe(true);
     expect([...sides].every((s) => s === "A" || s === "B")).toBe(true);
+  });
+});
+
+
+describe("generateDraftPool - ban list", () => {
+  const banned = makeCard("banned-1", CARD_TYPES.MONSTER, 1, CARD_ORIGIN.ASG, { brings: "companion-1" });
+  const companion = makeCard("companion-1", CARD_TYPES.TROOP, 1, CARD_ORIGIN.ASG, { dependOn: "banned-1" });
+  const allowed = makeCard("allowed-1", CARD_TYPES.MONSTER, 1, CARD_ORIGIN.ASG);
+
+  it("never picks a banned unit or its companion", () => {
+    for (let run = 0; run < 20; run++) {
+      const result = generateDraftPool([banned, companion, allowed], {
+        ...BASE_CONFIG,
+        excluded_card_ids: [banned.id],
+      });
+
+      expect(result.cardIds).toEqual([allowed.id]);
+    }
+  });
+
+  it("reports not enough units when bans leave too few", () => {
+    expect(() =>
+      generateDraftPool([banned, allowed], {
+        ...BASE_CONFIG,
+        draft_size: 2,
+        excluded_card_ids: [banned.id],
+      })
+    ).toThrow(DRAFT_POOL_ERROR.NOT_ENOUGH_UNITS);
+  });
+
+  it("bans nothing when the settings have no ban list", () => {
+    const result = generateDraftPool([banned, allowed], { ...BASE_CONFIG, draft_size: 2 });
+
+    expect(result.cardIds.sort()).toEqual([allowed.id, banned.id].sort());
   });
 });

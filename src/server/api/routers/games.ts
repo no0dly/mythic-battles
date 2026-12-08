@@ -5,9 +5,9 @@ import type { Game, Draft, Session, CardOrigin } from "@/types/database.types";
 import { zUuid } from "../schemas";
 import type { GameWithDraft, GameWithUserJoin } from "./games/types";
 import { parseDraftHistory } from "@/utils/drafts";
-import { SOLO_PRACTICE_PLAYER_ID, GAME_STATUS, SESSION_STATUS, DEFAULT_DRAFT_SETTINGS, CARD_ORIGIN, ALL_VALUE } from "@/types/constants";
+import { SOLO_PRACTICE_PLAYER_ID, GAME_STATUS, SESSION_STATUS, DEFAULT_DRAFT_SETTINGS, CARD_ORIGIN, ALL_VALUE, BAN_MODE } from "@/types/constants";
 import type { AppRouter } from "../root";
-import { zTeam } from "../schemas";
+import { zBanMode, zExcludedCardIds, zTeam } from "../schemas";
 import {
   getDraftMode,
   getDraftPlayerIds,
@@ -396,11 +396,13 @@ export const gamesRouter = router({
         maps: z
           .array(z.union([z.string(), z.literal(ALL_VALUE)]))
           .default(DEFAULT_DRAFT_SETTINGS.maps),
+        excluded_card_ids: zExcludedCardIds.default([]),
+        ban_mode: zBanMode.default(BAN_MODE.NONE),
       })
     )
     .mutation(async ({ ctx, input }) => {
       const userId = ctx.session.user.id;
-      const { sessionId, user_allowed_points, draft_size, gods_amount, titans_amount, troop_attachment_amount, origins, maps } = input;
+      const { sessionId, user_allowed_points, draft_size, gods_amount, titans_amount, troop_attachment_amount, origins, maps, excluded_card_ids, ban_mode } = input;
 
       // Track created records for cleanup on error
       let createdGame: Game | null = null;
@@ -472,6 +474,8 @@ export const gamesRouter = router({
               troop_attachment_amount,
               origins,
               maps,
+              excluded_card_ids,
+              ban_mode,
             },
           } as never)
           .select()
@@ -499,6 +503,7 @@ export const gamesRouter = router({
           troop_attachment_amount,
           origins,
           maps,
+          excluded_card_ids,
           player1_id: sessionData.player1_id,
           player2_id: sessionData.player2_id,
           mode: getDraftMode(sessionData),

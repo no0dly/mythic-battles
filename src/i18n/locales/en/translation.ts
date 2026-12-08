@@ -549,6 +549,19 @@ const translation = {
   showAllExpansions: "Show all expansions",
   originCollectionHint: "Expansions come from your collection.",
   originCollectionHintLink: "Edit collection",
+  banListTitle: "Ban list",
+  banModeMine: "My ban list",
+  banModeCombined: "Combined",
+  banModeNone: "No bans",
+  banListEmpty: "No banned units.",
+  banListLoadError: "Failed to load the players' ban lists.",
+  banListRemove: "Remove {{name}} from the ban list",
+  banListDraftOnlyHint: "Changes here apply to this draft only.",
+  banListUnitsTitle: "Units",
+  banListUnitsDescription: "Uncheck units to ban them from drafts you create.",
+  banListUnitsLoadError: "Failed to load units.",
+  banListBannedCount: "Banned: {{count}}",
+  banListNoUnits: "No draftable units.",
 } as const;
 
 export default translation;

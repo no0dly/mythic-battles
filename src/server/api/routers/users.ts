@@ -1,14 +1,18 @@
 import { z } from "zod";
 import { router, protectedProcedure, publicProcedure } from "@/server/api/trpc";
 import { TRPCError } from "@trpc/server";
-import type { UserProfile, Statistics, Json, UserSubset } from "@/types/database.types";
-import { zCardOrigin, zUuid } from "../schemas";
+import type { Friendship, UserProfile, Statistics, Json, UserSubset } from "@/types/database.types";
+import { zCardOrigin, zExcludedCardIds, zUuid } from "../schemas";
+import type { PlayerBanList } from "@/utils/collections";
+import { getFriendIdFromFriendship } from "@/utils/friendships";
 import {
   compareStatisticsByRank,
   updateStatsAfterGame,
   SEARCH_DEFAULTS,
 } from "@/utils/users";
-import { SOLO_PRACTICE_PLAYER_ID } from "@/types/constants";
+import { FRIENDSHIP_STATUS, GAME_MODE_PLAYER_COUNT, SOLO_PRACTICE_PLAYER_ID } from "@/types/constants";
+
+const MAX_DRAFT_PLAYERS = Math.max(...Object.values(GAME_MODE_PLAYER_COUNT));
 
 // Type for user subset returned by getUsersByIds
 
@@ -123,12 +127,16 @@ export const usersRouter = router({
         display_name: z.string().min(1).max(50).optional(),
         avatar_url: z.string().url().optional().or(z.literal("")),
         owned_origins: z.array(zCardOrigin).min(1).optional(),
+        excluded_card_ids: zExcludedCardIds.optional(),
       })
     )
     .mutation(async ({ ctx, input }) => {
       const userId = ctx.session.user.id;
 
       const updateData: Partial<UserProfile> = {};
+      if (input.excluded_card_ids !== undefined) {
+        updateData.excluded_card_ids = input.excluded_card_ids;
+      }
       if (input.display_name !== undefined) {
         updateData.display_name = input.display_name;
       }
@@ -155,6 +163,68 @@ export const usersRouter = router({
       }
 
       return data as UserProfile;
+    }),
+
+  // Saved ban lists of draft participants, in the requested order. Only the caller's own list
+  // and those of accepted friends can be read.
+  getBanLists: protectedProcedure
+    .input(
+      z.object({
+        user_ids: z.array(zUuid).min(1).max(MAX_DRAFT_PLAYERS),
+      })
+    )
+    .query(async ({ ctx, input }): Promise<PlayerBanList[]> => {
+      const userId = ctx.session.user.id;
+      const requested = [...new Set(input.user_ids)];
+      const others = requested.filter((id) => id !== userId);
+
+      if (others.length > 0) {
+        const { data: friendships, error: friendshipsError } = await ctx.supabase
+          .from("friendships")
+          .select("*")
+          .or(`user_id.eq.${userId},friend_id.eq.${userId}`)
+          .eq("status", FRIENDSHIP_STATUS.ACCEPTED);
+
+        if (friendshipsError) {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Failed to fetch friends",
+          });
+        }
+
+        const friendIds = new Set(
+          ((friendships ?? []) as Friendship[]).map((friendship) =>
+            getFriendIdFromFriendship(friendship, userId)
+          )
+        );
+        if (others.some((id) => !friendIds.has(id))) {
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "You can only read the ban lists of your friends",
+          });
+        }
+      }
+
+      const { data, error } = await ctx.supabase
+        .from("users")
+        .select("id, display_name, excluded_card_ids")
+        .in("id", requested);
+
+      if (error) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to fetch ban lists",
+        });
+      }
+
+      const rows = (data ?? []) as Pick<UserProfile, "id" | "display_name" | "excluded_card_ids">[];
+      const byId = new Map(rows.map((row) => [row.id, row]));
+      return requested.flatMap((id) => {
+        const row = byId.get(id);
+        return row
+          ? [{ user_id: row.id, display_name: row.display_name, excluded_card_ids: row.excluded_card_ids ?? [] }]
+          : [];
+      });
     }),
 
   // Update user statistics

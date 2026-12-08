@@ -560,6 +560,19 @@ const translation = {
   showAllExpansions: "Показать все дополнения",
   originCollectionHint: "Дополнения берутся из вашей коллекции.",
   originCollectionHintLink: "Изменить коллекцию",
+  banListTitle: "Бан-лист",
+  banModeMine: "Мой бан-лист",
+  banModeCombined: "Общий",
+  banModeNone: "Без банов",
+  banListEmpty: "Забаненных юнитов нет.",
+  banListLoadError: "Не удалось загрузить бан-листы игроков.",
+  banListRemove: "Убрать {{name}} из бан-листа",
+  banListDraftOnlyHint: "Изменения здесь действуют только для этого драфта.",
+  banListUnitsTitle: "Юниты",
+  banListUnitsDescription: "Снимите галочку с юнита, чтобы забанить его в драфтах, которые вы создаёте.",
+  banListUnitsLoadError: "Не удалось загрузить юнитов.",
+  banListBannedCount: "Забанено: {{count}}",
+  banListNoUnits: "Нет юнитов для драфта.",
 } as const;
 
 export default translation;

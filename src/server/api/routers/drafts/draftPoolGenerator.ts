@@ -8,7 +8,8 @@ import {
 } from "./helpers";
 import { MAX_DRAFT_ITERATIONS, SPECIAL_CASE_UNITS } from "./constants";
 import { DraftPoolConfig } from "@/types/draft-settings.types";
-import { ALL_VALUE, CARD_TYPES, DRAFT_POOL_ERROR, MAP_SIDE_VALUES } from "@/types/constants";
+import { ALL_VALUE, DRAFT_POOL_ERROR, MAP_SIDE_VALUES } from "@/types/constants";
+import { isDraftableUnit } from "@/utils/collections";
 
 type CardSelectionResult = {
   selectedIds: string[];
@@ -261,10 +262,9 @@ export function generateDraftPool(
   config: DraftPoolConfig
 ): DraftPoolResult {
   // Filter out 0 cost cards, art_of_war cards (handled separately),
-  // and companion cards (dependOn set — added only when parent is picked)
-  const filteredCards = cards.filter(
-    (card) => card.cost > 0 && card.unit_type !== CARD_TYPES.ART_OF_WAR && !card.extra?.dependOn
-  );
+  // companion cards (dependOn set — added only when parent is picked) and banned units
+  const excluded = new Set(config.excluded_card_ids ?? []);
+  const filteredCards = cards.filter((card) => isDraftableUnit(card) && !excluded.has(card.id));
 
   // Filter by selected origins (no-op when ALL_VALUE is included)
   const originFilteredCards = filterByOrigins(filteredCards, config.origins);
