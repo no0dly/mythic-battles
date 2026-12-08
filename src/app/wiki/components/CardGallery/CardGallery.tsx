@@ -26,6 +26,9 @@ import type { GalleryItem } from "./utils";
 import { useTranslation } from "react-i18next";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import useResponsiveColumns from "./hooks/useResponsiveColumns";
+import { useHideFilterOnScroll } from "./hooks/useHideFilterOnScroll";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import styles from "./CardGallery.module.css";
 
 const ROW_HEIGHT_ESTIMATE = 350;
@@ -46,6 +49,7 @@ export default function CardGallery() {
   const selectedOrigins = useSelectedOrigins();
   const parentRef = useRef<HTMLDivElement>(null);
   const columns = useResponsiveColumns();
+  const { isFilterHidden, showFilter } = useHideFilterOnScroll(parentRef);
 
   const isLoading = cardsLoading || mapsLoading;
 
@@ -112,19 +116,33 @@ export default function CardGallery() {
     );
   }
 
+  const cardsSummary = t("showingCards", {
+    count: filteredItems.length,
+    total: (cards?.length || 0) + (maps?.length || 0),
+  });
+
   return (
     <div className="h-full flex flex-col">
-      <div className="sticky top-0 z-10 bg-background flex flex-col gap-2 mb-1">
-        <CardGalleryFilter uniqueCosts={uniqueCosts} uniqueOrigins={uniqueOrigins} />
+      <div className="sticky top-0 z-10 bg-background mb-1">
+        <div
+          className={cn(
+            "flex flex-col gap-2 overflow-hidden transition-[max-height,opacity] duration-200 ease-out",
+            isFilterHidden ? "max-h-0 opacity-0 pointer-events-none" : "max-h-[40rem] opacity-100",
+          )}
+          aria-hidden={isFilterHidden}
+        >
+          <CardGalleryFilter uniqueCosts={uniqueCosts} uniqueOrigins={uniqueOrigins} />
+          <p className="text-sm text-muted-foreground py-2">{cardsSummary}</p>
+        </div>
 
-        {filteredItems && (
-          <p className="text-sm text-muted-foreground py-2">
-            {t("showingCards", {
-              count: filteredItems.length,
-              total: (cards?.length || 0) + (maps?.length || 0),
-            })}
-          </p>
-        )}
+        {isFilterHidden ? (
+          <div className="flex items-center justify-between gap-2 py-1">
+            <p className="text-sm text-muted-foreground py-2">{cardsSummary}</p>
+            <Button type="button" variant="outline" size="sm" onClick={showFilter}>
+              {t("wikiShowFilters")}
+            </Button>
+          </div>
+        ) : null}
       </div>
 
       <div
