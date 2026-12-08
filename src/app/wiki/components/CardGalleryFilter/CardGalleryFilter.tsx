@@ -18,6 +18,7 @@ export default function CardGalleryFilter({ uniqueCosts, uniqueOrigins }: CardGa
   const {
     mapsSelected,
     hasActiveFilters,
+    searchInputValue,
     onInputChangeHandler,
     typeOptions,
     costOptions,
@@ -39,12 +40,18 @@ export default function CardGalleryFilter({ uniqueCosts, uniqueOrigins }: CardGa
       <div className="flex flex-col sm:flex-row gap-4">
         <div className="flex-1 w-full sm:w-auto space-y-2 max-w-xs">
           <Label htmlFor="search-name">{t("searchByName")}</Label>
-          <Input id="search-name" type="text" onChange={onInputChangeHandler} />
+          <Input
+            id="search-name"
+            type="text"
+            value={searchInputValue}
+            onChange={onInputChangeHandler}
+          />
         </div>
 
         <div className="w-full sm:w-80 space-y-2">
-          <Label>{t("type")}</Label>
+          <Label htmlFor="filter-type">{t("type")}</Label>
           <MultiSelect
+            id="filter-type"
             options={typeOptions}
             value={multiSelectTypeValue}
             onValueChange={handleTypeChange}
@@ -54,8 +61,9 @@ export default function CardGalleryFilter({ uniqueCosts, uniqueOrigins }: CardGa
 
         {mapsSelected ? (
           <div className="w-full sm:w-80 space-y-2">
-            <Label>{t("mapType")}</Label>
+            <Label htmlFor="filter-map-type">{t("mapType")}</Label>
             <MultiSelect
+              id="filter-map-type"
               options={mapTypeOptions}
               value={multiSelectMapTypeValue}
               onValueChange={handleMapTypeChange}
@@ -64,8 +72,9 @@ export default function CardGalleryFilter({ uniqueCosts, uniqueOrigins }: CardGa
           </div>
         ) : (
           <div className="w-full sm:w-60 space-y-2">
-            <Label>{t("cost")}</Label>
+            <Label htmlFor="filter-cost">{t("cost")}</Label>
             <MultiSelect
+              id="filter-cost"
               options={costOptions}
               value={multiSelectCostValue}
               onValueChange={handleCostChange}
@@ -75,8 +84,9 @@ export default function CardGalleryFilter({ uniqueCosts, uniqueOrigins }: CardGa
         )}
 
         <div className="w-full sm:w-72 space-y-2">
-          <Label>{t("origin")}</Label>
+          <Label htmlFor="filter-origin">{t("origin")}</Label>
           <MultiSelect
+            id="filter-origin"
             options={originOptions}
             value={multiSelectOriginValue}
             onValueChange={handleOriginChange}

@@ -1,4 +1,11 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+async function selectMapsType(page: Page) {
+  await page.getByLabel('Type', { exact: true }).click();
+  const popover = page.locator('[data-radix-popper-content-wrapper]').last();
+  await popover.getByPlaceholder('Search...').fill('Maps');
+  await popover.getByRole('option', { name: /^Maps$/i }).click();
+}
 
 test.describe('Wiki Page', () => {
   test.beforeEach(async ({ page }) => {
@@ -148,20 +155,12 @@ test.describe('Wiki Page', () => {
   });
 
   test('displays filter controls', async ({ page }) => {
-    // Wait for page to load
     await page.waitForTimeout(1000);
 
-    // Check for filter inputs
-    const searchInput = page.getByLabel(/search by name/i);
-    await expect(searchInput).toBeVisible({ timeout: 5000 });
-
-    // Check for type filter
-    const typeFilter = page.getByLabel(/type/i);
-    await expect(typeFilter).toBeVisible({ timeout: 5000 });
-
-    // Check for cost filter - use ID selector to avoid matching card buttons with "Cost: X" in aria-label
-    const costFilter = page.locator('#filter-cost');
-    await expect(costFilter).toBeVisible({ timeout: 5000 });
+    await expect(page.getByLabel(/search by name/i)).toBeVisible({ timeout: 5000 });
+    await expect(page.getByLabel('Type', { exact: true })).toBeVisible({ timeout: 5000 });
+    await expect(page.getByLabel('Cost', { exact: true })).toBeVisible({ timeout: 5000 });
+    await expect(page.getByLabel('Origin', { exact: true })).toBeVisible({ timeout: 5000 });
   });
 
   test('filters cards by search name', async ({ page }) => {
@@ -253,7 +252,7 @@ test.describe('Wiki Page', () => {
     expect(initialCount).toBeGreaterThan(0);
 
     // Open type filter dropdown
-    const typeFilter = page.getByLabel(/type/i);
+    const typeFilter = page.getByLabel('Type', { exact: true });
     await typeFilter.click();
     await page.waitForTimeout(300);
 
@@ -284,8 +283,8 @@ test.describe('Wiki Page', () => {
     const initialCount = await initialCards.count();
     expect(initialCount).toBeGreaterThan(0);
 
-    // Open cost filter dropdown - use ID selector to avoid matching card buttons with "Cost: X" in aria-label
-    const costFilter = page.locator('#filter-cost');
+    // Open cost filter dropdown
+    const costFilter = page.getByLabel('Cost', { exact: true });
     await costFilter.click();
     await page.waitForTimeout(500);
 
@@ -346,7 +345,7 @@ test.describe('Wiki Page', () => {
     await page.waitForTimeout(600);
 
     // Apply type filter
-    const typeFilter = page.getByLabel(/type/i);
+    const typeFilter = page.getByLabel('Type', { exact: true });
     await typeFilter.click();
     await page.waitForTimeout(300);
 
@@ -516,6 +515,194 @@ test.describe('Wiki Page', () => {
     // Card count should update
     const filteredCountText = await page.locator('text=/showing|cards/i').first().textContent();
     expect(filteredCountText).not.toBe(initialCountText);
+  });
+
+  test('filter labels are reachable in Russian', async ({ page }) => {
+    await page.goto('/wiki?lng=ru');
+    await page.waitForTimeout(1000);
+
+    await expect(page.getByLabel('Поиск по названию')).toBeVisible({ timeout: 5000 });
+    await expect(page.getByLabel('Тип', { exact: true })).toBeVisible({ timeout: 5000 });
+    await expect(page.getByLabel('Стоимость', { exact: true })).toBeVisible({ timeout: 5000 });
+    await expect(page.getByLabel('Дополнение', { exact: true })).toBeVisible({ timeout: 5000 });
+  });
+
+  test('filters gallery by origin', async ({ page }) => {
+    await page.waitForSelector('[data-testid="card-item"]', { timeout: 10000 });
+
+    const beforeText = await page.getByText(/Showing \d+ of \d+ cards/i).first().textContent();
+    const beforeCount = Number(beforeText?.match(/Showing (\d+)/i)?.[1]);
+
+    await page.getByLabel('Origin', { exact: true }).click();
+    const option = page.getByRole('option').first();
+    const originName = (await option.textContent())?.trim() ?? '';
+    expect(originName.length).toBeGreaterThan(0);
+    await option.click();
+    await page.waitForTimeout(500);
+
+    const afterText = await page.getByText(/Showing \d+ of \d+ cards/i).first().textContent();
+    const afterCount = Number(afterText?.match(/Showing (\d+)/i)?.[1]);
+    expect(afterCount).toBeLessThan(beforeCount);
+
+    const mapTiles = page.getByTestId('map-item');
+    const mapCount = await mapTiles.count();
+    for (let i = 0; i < mapCount; i++) {
+      await expect(mapTiles.nth(i).getByText(originName, { exact: true })).toBeVisible();
+    }
+
+    const firstCard = page.getByTestId('card-item').first();
+    if ((await page.getByTestId('card-item').count()) > 0) {
+      await firstCard.click();
+      await expect(page.getByRole('dialog').getByText(originName, { exact: true })).toBeVisible({
+        timeout: 5000,
+      });
+      await page.getByRole('button', { name: /close/i }).first().click();
+      await expect(page.getByRole('dialog')).not.toBeVisible({ timeout: 5000 });
+    } else {
+      expect(mapCount).toBeGreaterThan(0);
+    }
+  });
+
+  test('selecting Maps shows map tiles and map type filter', async ({ page }) => {
+    await page.waitForSelector('[data-testid="card-item"]', { timeout: 10000 });
+
+    await selectMapsType(page);
+    await page.waitForTimeout(500);
+
+    await expect(page.getByTestId('map-item').first()).toBeVisible({ timeout: 5000 });
+    await expect(page.getByLabel('Map Type', { exact: true })).toBeVisible();
+    await expect(page.getByLabel('Cost', { exact: true })).toHaveCount(0);
+    await expect(page.getByTestId('card-item')).toHaveCount(0);
+  });
+
+  test('filters maps by map type while Maps is selected', async ({ page }) => {
+    await page.waitForSelector('[data-testid="card-item"]', { timeout: 10000 });
+
+    await selectMapsType(page);
+    await page.waitForTimeout(400);
+
+    const beforeText = await page.getByText(/Showing \d+ of \d+ cards/i).first().textContent();
+    const beforeCount = Number(beforeText?.match(/Showing (\d+)/i)?.[1]);
+
+    await page.getByLabel('Map Type', { exact: true }).click();
+    const mapTypeOption = page.getByRole('option').first();
+    await mapTypeOption.click();
+    await page.waitForTimeout(500);
+
+    const afterText = await page.getByText(/Showing \d+ of \d+ cards/i).first().textContent();
+    const afterCount = Number(afterText?.match(/Showing (\d+)/i)?.[1]);
+    expect(afterCount).toBeLessThanOrEqual(beforeCount);
+    await expect(page.getByTestId('map-item').first()).toBeVisible({ timeout: 5000 });
+  });
+
+  test('selecting Maps after a cost clears the cost selection', async ({ page }) => {
+    await page.waitForSelector('[data-testid="card-item"]', { timeout: 10000 });
+
+    await page.getByLabel('Cost', { exact: true }).click();
+    await page.getByRole('option').first().click();
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    await expect(page.getByRole('button', { name: /clear/i })).toBeVisible();
+
+    await selectMapsType(page);
+    await page.waitForTimeout(500);
+
+    await expect(page.getByLabel('Map Type', { exact: true })).toBeVisible();
+    await expect(page.getByLabel('Cost', { exact: true })).toHaveCount(0);
+    await expect(page.getByTestId('map-item').first()).toBeVisible({ timeout: 5000 });
+  });
+
+  test('removing Maps from Type resets Type to all', async ({ page }) => {
+    await page.waitForSelector('[data-testid="card-item"]', { timeout: 10000 });
+
+    await selectMapsType(page);
+    await page.waitForTimeout(400);
+    await expect(page.getByLabel('Map Type', { exact: true })).toBeVisible();
+
+    // Clearing the Type multi-select removes Maps and resets Type to all
+    await page.locator('#filter-type').getByRole('button').last().click();
+    await page.waitForTimeout(500);
+
+    await expect(page.getByLabel('Cost', { exact: true })).toBeVisible();
+    await expect(page.getByLabel('Map Type', { exact: true })).toHaveCount(0);
+    await expect(page.getByTestId('card-item').first()).toBeVisible({ timeout: 5000 });
+  });
+
+  test('with a cost selected, no map tiles are shown', async ({ page }) => {
+    await page.waitForSelector('[data-testid="card-item"]', { timeout: 10000 });
+
+    await page.getByLabel('Cost', { exact: true }).click();
+    await page.getByRole('option').first().click();
+    await page.waitForTimeout(500);
+
+    await expect(page.getByTestId('map-item')).toHaveCount(0);
+    await expect(page.getByTestId('card-item').first()).toBeVisible({ timeout: 5000 });
+  });
+
+  test('searching by a map name shows that map', async ({ page }) => {
+    await page.waitForSelector('[data-testid="card-item"]', { timeout: 10000 });
+
+    await selectMapsType(page);
+    await page.waitForTimeout(400);
+
+    const firstMap = page.getByTestId('map-item').first();
+    await expect(firstMap).toBeVisible({ timeout: 5000 });
+    const mapName = (await firstMap.getAttribute('aria-label')) ?? '';
+    expect(mapName.length).toBeGreaterThan(0);
+
+    await page.getByLabel(/search by name/i).fill(mapName);
+    await page.waitForTimeout(600);
+
+    const maps = page.getByTestId('map-item');
+    expect(await maps.count()).toBeGreaterThan(0);
+    await expect(maps.first()).toHaveAttribute('aria-label', mapName);
+  });
+
+  test('clicking a map tile opens its preview dialog', async ({ page }) => {
+    await page.waitForSelector('[data-testid="card-item"]', { timeout: 10000 });
+
+    await selectMapsType(page);
+    await page.waitForTimeout(400);
+
+    const firstMap = page.getByTestId('map-item').first();
+    const mapName = (await firstMap.getAttribute('aria-label')) ?? '';
+    await firstMap.click();
+
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible({ timeout: 5000 });
+    await expect(dialog.getByText(mapName, { exact: true }).first()).toBeVisible();
+
+    await page.getByRole('button', { name: /close/i }).first().click();
+    await expect(dialog).not.toBeVisible({ timeout: 5000 });
+    await expect(page.getByTestId('map-item').first()).toBeVisible();
+  });
+
+  test('clear filters resets search, type, cost, map type and origin', async ({ page }) => {
+    await page.waitForSelector('[data-testid="card-item"]', { timeout: 10000 });
+
+    const beforeText = await page.getByText(/Showing \d+ of \d+ cards/i).first().textContent();
+
+    await page.getByLabel(/search by name/i).fill('Zeus');
+    await page.waitForTimeout(500);
+    await page.getByLabel('Type', { exact: true }).click();
+    await page.getByRole('option', { name: /god/i }).click();
+    await page.waitForTimeout(300);
+    await page.getByLabel('Origin', { exact: true }).click();
+    await page.getByRole('option').first().click();
+    await page.waitForTimeout(400);
+
+    const clearButton = page.getByRole('button', { name: /clear/i });
+    await expect(clearButton).toBeVisible();
+    await clearButton.click();
+    await page.waitForTimeout(600);
+
+    await expect(clearButton).not.toBeVisible();
+    await expect(page.getByLabel(/search by name/i)).toHaveValue('');
+    await expect(page.getByLabel('Cost', { exact: true })).toBeVisible();
+    await expect(page.getByLabel('Map Type', { exact: true })).toHaveCount(0);
+
+    const afterText = await page.getByText(/Showing \d+ of \d+ cards/i).first().textContent();
+    expect(afterText).toBe(beforeText);
   });
 });
 

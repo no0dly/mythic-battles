@@ -9,6 +9,7 @@ import CardGalleryFilter from "../CardGalleryFilter";
 const mockHook = {
   mapsSelected: false,
   hasActiveFilters: false,
+  searchInputValue: "",
   onInputChangeHandler: vi.fn(),
   typeOptions: [
     { value: "hero", label: "Hero" },
@@ -40,8 +41,8 @@ vi.mock("react-i18next", () => ({
 }));
 
 vi.mock("@/components/ui/input", () => ({
-  Input: ({ onChange, ...props }: any) => (
-    <input onChange={onChange} {...props} />
+  Input: ({ onChange, value, ...props }: any) => (
+    <input onChange={onChange} value={value ?? ""} {...props} />
   ),
 }));
 vi.mock("@/components/ui/label", () => ({
@@ -60,8 +61,11 @@ vi.mock("@/components/ui/card", () => ({
   ),
 }));
 vi.mock("@/components/ui/multi-select", () => ({
-  MultiSelect: ({ onValueChange, placeholder, options }: any) => (
+  MultiSelect: ({ id, onValueChange, placeholder, options }: any) => (
     <div data-testid="multi-select" data-placeholder={placeholder}>
+      <button id={id} type="button" aria-label={placeholder}>
+        {placeholder}
+      </button>
       {(options ?? []).map((opt: any) => (
         <button
           key={opt.value}
@@ -99,6 +103,20 @@ afterEach(() => {
 // ---------------------------------------------------------------------------
 describe("CardGalleryFilter", () => {
   describe("rendering", () => {
+    it("associates each filter control with its label", () => {
+      renderFilter();
+      expect(screen.getByLabelText("searchByName")).toBeTruthy();
+      expect(screen.getByLabelText("type")).toBeTruthy();
+      expect(screen.getByLabelText("cost")).toBeTruthy();
+      expect(screen.getByLabelText("origin")).toBeTruthy();
+
+      cleanup();
+      mockHook.mapsSelected = true;
+      renderFilter();
+      expect(screen.getByLabelText("mapType")).toBeTruthy();
+      expect(screen.queryByLabelText("cost")).toBeNull();
+    });
+
     it("renders search input", () => {
       renderFilter();
       expect(screen.getByLabelText("searchByName")).toBeTruthy();

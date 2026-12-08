@@ -43,7 +43,15 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-vi.mock("debounce", () => ({ default: (fn: unknown) => fn }));
+vi.mock("debounce", () => ({
+  default: (fn: (...args: never[]) => void) => {
+    const wrapped = ((...args: never[]) => fn(...args)) as ((
+      ...args: never[]
+    ) => void) & { clear: () => void };
+    wrapped.clear = vi.fn();
+    return wrapped;
+  },
+}));
 
 // ---------------------------------------------------------------------------
 // Helpers
