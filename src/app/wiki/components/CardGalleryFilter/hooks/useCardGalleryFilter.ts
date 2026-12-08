@@ -1,4 +1,4 @@
-import { useMemo, type ChangeEvent } from "react";
+import { useMemo, useState, type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 import debounce from "debounce";
 import {
@@ -25,6 +25,14 @@ export function useCardGalleryFilter(uniqueCosts: number[], uniqueOrigins: CardO
   const selectedCosts = useSelectedCosts();
   const selectedMapTypes = useSelectedMapTypes();
   const selectedOrigins = useSelectedOrigins();
+  const [searchInputValue, setSearchInputValue] = useState(searchName);
+  const [prevSearchName, setPrevSearchName] = useState(searchName);
+
+  // Keep the controlled input in sync when Clear (or other store writes) change searchName.
+  if (searchName !== prevSearchName) {
+    setPrevSearchName(searchName);
+    setSearchInputValue(searchName);
+  }
 
   const {
     setSearchName,
@@ -32,7 +40,7 @@ export function useCardGalleryFilter(uniqueCosts: number[], uniqueOrigins: CardO
     setSelectedCosts,
     setSelectedMapTypes,
     setSelectedOrigins,
-    clearFilters,
+    clearFilters: clearFilterStore,
   } = useFilterActions();
 
   const mapsSelected = selectedTypes.includes(MAPS_FILTER_VALUE);
@@ -44,13 +52,19 @@ export function useCardGalleryFilter(uniqueCosts: number[], uniqueOrigins: CardO
     !selectedMapTypes.includes(DEFAULT_FILTER) ||
     !selectedOrigins.includes(DEFAULT_FILTER);
 
-  const onInputChangeHandler = useMemo(
+  const debouncedSetSearchName = useMemo(
     () =>
-      debounce((e: ChangeEvent<HTMLInputElement>) => {
-        setSearchName(e.target.value);
+      debounce((value: string) => {
+        setSearchName(value);
       }, 400),
     [setSearchName],
   );
+
+  const onInputChangeHandler = (e: ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setSearchInputValue(value);
+    debouncedSetSearchName(value);
+  };
 
   const typeOptions: MultiSelectGroup[] = useMemo(
     () => [
@@ -133,9 +147,17 @@ export function useCardGalleryFilter(uniqueCosts: number[], uniqueOrigins: CardO
     }
   };
 
+  const clearFilters = () => {
+    debouncedSetSearchName.clear();
+    setSearchInputValue("");
+    setPrevSearchName("");
+    clearFilterStore();
+  };
+
   return {
     mapsSelected,
     hasActiveFilters,
+    searchInputValue,
     onInputChangeHandler,
     typeOptions,
     costOptions,
