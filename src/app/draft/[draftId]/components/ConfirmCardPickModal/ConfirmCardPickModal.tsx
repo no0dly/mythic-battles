@@ -61,7 +61,7 @@ export default function ConfirmCardPickModal({
   const gameId = utils.drafts.getById.getData({ id: draftId })?.game_id;
   const { data: gameSettings, isLoading: isGameSettingsLoading } = api.games.getGameSettings.useQuery(
     { game_id: gameId ?? "" },
-    { enabled: !!gameId }
+    { enabled: isConfirmModalShown && !!gameId && !!card.extra?.bringsWith }
   );
   // Until the settings load, the brought unit may be banned, so it is not offered.
   const isBringsWithAllowed =
@@ -323,7 +323,7 @@ export default function ConfirmCardPickModal({
             <Button variant="outline" onClick={onToggleChangeHandle(false)}>
               {t("cancel")}
             </Button>
-            <Button onClick={onConfirmHandle} loading={isPending}>
+            <Button onClick={onConfirmHandle} loading={isPending} disabled={isBringsWithLoading}>
               {t("confirm")}
             </Button>
           </DialogFooter>

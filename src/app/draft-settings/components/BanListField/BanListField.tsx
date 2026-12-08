@@ -36,14 +36,14 @@ export function BanListField({ initialList, isLoading, isError }: BanListFieldPr
   const mode = useWatch({ control, name: "ban_mode" }) ?? BAN_MODE.MINE;
   const excludedIds = useWatch({ control, name: "excluded_card_ids" }) ?? [];
   const origins = useWatch({ control, name: "origins" });
-  const { cardsById, isLoading: isLoadingUnits } = useDraftableUnits();
+  const { cardsById, isLoading: isLoadingUnits, isError: isUnitsError } = useDraftableUnits();
   const appliedSignatureRef = useRef<string | null>(null);
   const sources = initialList?.sources ?? {};
 
   // Rebuilding only when the mode or the saved lists change keeps manual edits across refetches.
   useEffect(() => {
     if (!initialList) return;
-    const signature = `${mode}:${initialList.excludedCardIds.join(",")}`;
+    const signature = `${mode}:${JSON.stringify(initialList.sources)}:${initialList.excludedCardIds.join(",")}`;
     if (appliedSignatureRef.current === signature) return;
     appliedSignatureRef.current = signature;
     setValue("excluded_card_ids", initialList.excludedCardIds, { shouldDirty: false });
@@ -93,7 +93,7 @@ export function BanListField({ initialList, isLoading, isError }: BanListFieldPr
         <Alert variant="destructive">
           <AlertDescription>{t("banListLoadError")}</AlertDescription>
         </Alert>
-      ) : isLoading || isLoadingUnits ? (
+      ) : isUnitsError ? null : isLoading || isLoadingUnits ? (
         <Skeleton className="h-6 w-full" />
       ) : excludedIds.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("banListEmpty")}</p>

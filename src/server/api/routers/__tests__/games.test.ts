@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { gamesRouter } from "../games";
-import { SOLO_PRACTICE_PLAYER_ID, WIN_CONDITION } from "@/types/constants";
+import { BAN_MODE, SOLO_PRACTICE_PLAYER_ID, WIN_CONDITION } from "@/types/constants";
 
 const PLAYER1_ID = "00000000-0000-0000-0000-000000000011";
 const PLAYER2_ID = "00000000-0000-0000-0000-000000000022";
@@ -121,6 +121,66 @@ describe("gamesRouter.finishGame", () => {
       })
     ).rejects.toMatchObject({
       code: "FORBIDDEN",
+    });
+  });
+});
+
+describe("gamesRouter.createGameWithDraft", () => {
+  const BANNED_ID = "30000000-0000-0000-0000-000000000001";
+
+  it("saves the ban list and its mode in the game's draft settings", async () => {
+    let insertedGame: any;
+    const from = vi.fn((table: string) => {
+      if (table === "sessions") {
+        return {
+          select: vi.fn(() => ({
+            eq: vi.fn(() => ({
+              single: vi.fn(async () => ({
+                data: { id: SESSION_ID, player1_id: PLAYER1_ID, player2_id: PLAYER2_ID },
+                error: null,
+              })),
+            })),
+          })),
+        };
+      }
+      if (table === "games") {
+        return {
+          select: vi.fn(() => ({
+            eq: vi.fn(() => ({
+              order: vi.fn(() => ({
+                limit: vi.fn(() => ({ maybeSingle: vi.fn(async () => ({ data: null, error: null })) })),
+              })),
+            })),
+          })),
+          insert: vi.fn((payload: unknown) => {
+            insertedGame = payload;
+            return {
+              select: vi.fn(() => ({
+                single: vi.fn(async () => ({ data: null, error: { message: "stop here" } })),
+              })),
+            };
+          }),
+        };
+      }
+      throw new Error(`Unexpected table ${table}`);
+    });
+    const caller = gamesRouter.createCaller({
+      session: { user: { id: PLAYER1_ID } },
+      supabase: { from },
+      headers: new Headers(),
+    } as any);
+
+    await expect(
+      caller.createGameWithDraft({
+        sessionId: SESSION_ID,
+        excluded_card_ids: [BANNED_ID, BANNED_ID],
+        ban_mode: BAN_MODE.COMBINED,
+      })
+    ).rejects.toMatchObject({ message: "Failed to create game" });
+
+    expect(insertedGame.draft_settings).toMatchObject({
+      excluded_card_ids: [BANNED_ID],
+      ban_mode: BAN_MODE.COMBINED,
     });
   });
 });
