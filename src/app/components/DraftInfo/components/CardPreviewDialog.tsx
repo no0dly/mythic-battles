@@ -24,14 +24,16 @@ export function CardPreviewDialog({ card, onClose }: CardPreviewDialogProps) {
       }}
     >
       <DialogContent
-        className="flex max-h-[min(90dvh,calc(100svh-2rem))] max-w-2xl flex-col overflow-hidden border bg-white p-0 dark:bg-white"
+        // Override vertical centering: top:50% + translateY(-50%) clips tall
+        // previews above the phone viewport and leaves a white lower half in view.
+        className="top-4 flex max-h-[calc(100svh-2rem)] w-full max-w-2xl translate-y-0 flex-col overflow-y-auto overscroll-y-contain border bg-white p-0 touch-scroll-y dark:bg-white sm:top-[50%] sm:translate-y-[-50%]"
         showCloseButton={false}
         aria-describedby={undefined}
       >
         <DialogTitle className="sr-only">
           {card ? card.unit_name : t("cardPreview")}
         </DialogTitle>
-        <div className="relative flex min-h-0 flex-1 flex-col">
+        <div className="relative p-4 pt-14">
           <Button
             type="button"
             variant="secondary"
@@ -43,9 +45,7 @@ export function CardPreviewDialog({ card, onClose }: CardPreviewDialogProps) {
             <X className="h-6 w-6" />
           </Button>
 
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-4 pt-14 touch-scroll-y">
-            {card ? <CardPreviewPanel card={card} /> : null}
-          </div>
+          {card ? <CardPreviewPanel card={card} /> : null}
         </div>
       </DialogContent>
     </Dialog>

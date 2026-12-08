@@ -31,15 +31,16 @@ describe("CardPreviewDialog", () => {
     cleanup();
   });
 
-  it("fits the viewport and scrolls tall content inside the dialog", () => {
+  it("keeps the dialog top in the mobile viewport and scrolls tall content", () => {
     render(<CardPreviewDialog card={card} onClose={vi.fn()} />);
 
     const dialog = screen.getByRole("dialog");
-    expect(dialog.className).toContain("max-h-[min(90dvh,calc(100svh-2rem))]");
-    expect(dialog.className).toContain("overflow-hidden");
-    const scrollRegion = screen.getByTestId("card-preview-panel").parentElement;
-    expect(scrollRegion?.className).toContain("overflow-y-auto");
-    expect(scrollRegion?.className).toContain("touch-scroll-y");
+    expect(dialog.className).toContain("top-4");
+    expect(dialog.className).toContain("translate-y-0");
+    expect(dialog.className).toContain("max-h-[calc(100svh-2rem)]");
+    expect(dialog.className).toContain("overflow-y-auto");
+    expect(dialog.className).toContain("touch-scroll-y");
+    expect(screen.getByTestId("card-preview-panel")).toBeTruthy();
   });
 
   it("closes when the close control is activated", () => {
