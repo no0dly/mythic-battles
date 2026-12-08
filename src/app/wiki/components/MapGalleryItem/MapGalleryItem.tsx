@@ -27,6 +27,7 @@ function MapGalleryItem({ item }: MapGalleryItemProps) {
         className="text-left w-full cursor-pointer"
         onClick={() => setIsModalShown(true)}
         aria-label={item.name}
+        data-testid="map-item"
       >
         <Card className="h-full hover:shadow-sm transition-shadow py-2 gap-1">
           <CardHeader className="px-2 py-1">
