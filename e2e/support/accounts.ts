@@ -19,6 +19,10 @@ function credentials(account: E2EAccount) {
   };
 }
 
+export function accountEmail(account: E2EAccount) {
+  return credentials(account).email;
+}
+
 /**
  * Signs in as one of the dedicated e2e accounts. Skips the test when that account isn't configured,
  * so a missing .env.test never makes a test fall back to some other session.
