@@ -239,6 +239,13 @@ export type SharedDraft = {
 
 export type SharedDraftRow = SharedDraft
 
+export type UserCollection = {
+  user_id: string
+  owned_origins: CardOrigin[]
+  created_at: string
+  updated_at: string
+}
+
 export type Draft = {
   id: string
   game_id: string
@@ -339,6 +346,11 @@ export type Database = {
         Insert: Omit<SharedDraftRow, 'id' | 'created_at' | 'updated_at'>
         Update: Partial<Omit<SharedDraftRow, 'id' | 'created_at' | 'updated_at'>>
       }
+      user_collections: {
+        Row: UserCollection
+        Insert: UserCollectionInsert
+        Update: UserCollectionUpdate
+      }
     }
     Views: Record<string, never>
     Functions: Record<string, never>
@@ -385,3 +397,5 @@ export type GameMapInsert = Omit<GameMap, 'created_at'>
 export type GameMapUpdate = Partial<Omit<GameMap, 'created_at'>>
 export type SharedDraftInsert = Omit<SharedDraftRow, 'id' | 'created_at' | 'updated_at'>
 export type SharedDraftUpdate = Partial<Omit<SharedDraftRow, 'id' | 'created_at' | 'updated_at'>>
+export type UserCollectionInsert = Omit<UserCollection, 'created_at' | 'updated_at'>
+export type UserCollectionUpdate = Partial<Omit<UserCollection, 'user_id' | 'created_at' | 'updated_at'>>

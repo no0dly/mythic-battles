@@ -3,6 +3,7 @@ import {
   ALL_VALUE,
   CARD_ORIGIN,
   CARD_ORIGIN_FULL_NAME,
+  DRAFT_POOL_ERROR,
   GAME_MODE,
   GAME_MODE_PLAYER_COUNT,
   GAME_MODE_VALUES,
@@ -32,6 +33,15 @@ export const ORIGIN_OPTIONS = Object.entries(CARD_ORIGIN_FULL_NAME).map(
 );
 
 export const TEAMMATE_SLOT = 0;
+
+export const getDraftCreationErrorMessage = (
+  t: (key: string) => string,
+  fallbackKey: string,
+  message: string
+): string =>
+  message.includes(DRAFT_POOL_ERROR.NOT_ENOUGH_UNITS)
+    ? t("collectionNotEnoughUnits")
+    : `${t(fallbackKey)}: ${message}`;
 
 export const getTeammateFromSlots = (mode: GameMode, opponentIds: string[]): string | undefined =>
   mode === GAME_MODE.TEAM_2V2 ? opponentIds[TEAMMATE_SLOT] || undefined : undefined;

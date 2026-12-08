@@ -534,6 +534,21 @@ const translation = {
   resetWaitingForOthers: "You approved the reset. Waiting for the other players.",
   selectWinningTeam: "Select winning team",
   versusShort: "vs",
+  collection: "Collection",
+  collectionDescription:
+    "Mark the expansions you own. Draft setup offers only these by default.",
+  collectionSelectAll: "Select all",
+  collectionClearAll: "Clear all",
+  collectionSave: "Save",
+  collectionSaved: "Collection saved",
+  collectionSaveError: "Failed to save collection",
+  collectionLoadError: "Failed to load collection",
+  collectionSelectAtLeastOne: "Select at least one expansion",
+  collectionNotEnoughUnits:
+    "Your collection doesn't have enough units for this draft size. Lower the draft size or add expansions or units in your profile.",
+  showAllExpansions: "Show all expansions",
+  originCollectionHint: "Expansions come from your collection.",
+  originCollectionHintLink: "Edit collection",
 } as const;
 
 export default translation;

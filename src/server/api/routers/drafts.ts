@@ -13,6 +13,7 @@ import {
   ALL_VALUE,
   DRAFT_RESET_REQUEST_STATUS,
   DRAFT_READY_CHECK_STATUS,
+  DRAFT_POOL_ERROR,
 } from "@/types/constants";
 import {
   generateDraftPool,
@@ -109,7 +110,7 @@ export const draftsRouter = router({
           error instanceof Error ? error.message : "Failed to generate draft pool";
 
         // Check if it's a user input error (bad request) vs system error
-        const isBadRequest = errorMessage.includes("Not enough units") ||
+        const isBadRequest = errorMessage.includes(DRAFT_POOL_ERROR.NOT_ENOUGH_UNITS) ||
           errorMessage.includes("exceeded maximum iterations");
 
         throw new TRPCError({

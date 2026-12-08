@@ -19,6 +19,7 @@ import {
   getDraftSettingsSchema,
   isPracticeSelection,
   getTeammateFromSlots,
+  getDraftCreationErrorMessage,
 } from "./constants";
 import Loader from "@/components/Loader";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -191,7 +192,7 @@ export default function DraftSettings() {
     onSuccess: inviteCreation,
     onError: (error) => {
       console.error("Error creating session:", error);
-      toast.error(`${t("errorCreatingSession")}: ${error.message}`);
+      toast.error(getDraftCreationErrorMessage(t, "errorCreatingSession", error.message));
     },
   });
 
@@ -203,7 +204,7 @@ export default function DraftSettings() {
         }),
       onError: (error) => {
         console.error("Error creating game:", error);
-        toast.error(`${t("errorCreatingGame")}: ${error.message}`);
+        toast.error(getDraftCreationErrorMessage(t, "errorCreatingGame", error.message));
       },
     });
 

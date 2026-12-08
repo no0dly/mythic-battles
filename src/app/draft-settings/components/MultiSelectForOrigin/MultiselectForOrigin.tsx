@@ -1,8 +1,13 @@
 "use client";
 
-import * as React from "react";
+import { useEffect, useId, useMemo, useState } from "react";
+import Link from "next/link";
 import { XIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { Control, useFormContext } from "react-hook-form";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import {
   Combobox,
   ComboboxChip,
@@ -16,81 +21,68 @@ import {
   ComboboxValue,
   useComboboxAnchor,
 } from "@/components/ui/combobox";
-import { useTranslation } from "react-i18next";
-import { Control } from "react-hook-form";
 import {
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { ALL_VALUE, CARD_ORIGIN_FULL_NAME } from "@/types/constants";
+import { api } from "@/trpc/client";
+import { ALL_CARD_ORIGINS, ALL_VALUE, CARD_ORIGIN_FULL_NAME } from "@/types/constants";
 import type { CardOrigin } from "@/types/database.types";
 import type { DraftSettingsFormValues } from "@/app/draft-settings/components/DraftSettings/constants";
+import {
+  fitSelectionToOrigins,
+  getAvailableOrigins,
+  getOwnedOrigins,
+  isSameSelection,
+  type OriginSelection,
+} from "@/utils/collections";
 
-const ORIGIN_OPTIONS = Object.entries(CARD_ORIGIN_FULL_NAME).map(
-  ([value, label]) => ({ value: value as CardOrigin, label })
-);
-
-const ORIGIN_LABEL_MAP = Object.fromEntries(
-  ORIGIN_OPTIONS.map(({ value, label }) => [value, label])
-);
-
-const COMBOBOX_ITEMS = [ALL_VALUE, ...ORIGIN_OPTIONS.map((o) => o.value)];
+const COLLECTION_PROFILE_HREF = "/profile#collection";
 
 interface MultiselectForOriginProps {
-  value?: (CardOrigin | "all")[];
-  onValueChange?: (value: (CardOrigin | "all")[]) => void;
+  value?: OriginSelection;
+  onValueChange?: (value: OriginSelection) => void;
+  options?: CardOrigin[];
 }
 
 export function MultiselectForOrigin({
-  value: externalValue,
+  value = [ALL_VALUE],
   onValueChange,
+  options = ALL_CARD_ORIGINS,
 }: MultiselectForOriginProps) {
-  const [selected, setSelected] = React.useState<string[]>(() => {
-    if (!externalValue || externalValue.length === 0) return [ALL_VALUE];
-    if (externalValue.includes(ALL_VALUE)) return [ALL_VALUE];
-    if (externalValue.length === ORIGIN_OPTIONS.length) return [ALL_VALUE];
-    return externalValue as string[];
-  });
+  const { t } = useTranslation();
+  const anchor = useComboboxAnchor();
 
+  const coversAllOptions =
+    value.includes(ALL_VALUE) || options.every((origin) => value.includes(origin));
+  const selected: string[] = coversAllOptions && value.length > 0 ? [ALL_VALUE] : value;
   const isAllSelected = selected.includes(ALL_VALUE);
 
   const handleValueChange = (newValue: string[]) => {
     const hadAll = selected.includes(ALL_VALUE);
     const hasAll = newValue.includes(ALL_VALUE);
 
-    let next: string[];
-
+    let next: OriginSelection;
     if (!hadAll && hasAll) {
-      // User explicitly clicked "All"
       next = [ALL_VALUE];
     } else if (hadAll && !hasAll) {
-      // User deselected "All"
       next = [];
     } else {
-      // Normal selection — collapse to "All" if every individual origin is picked
-      const nonAll = newValue.filter((v) => v !== ALL_VALUE);
-      next = nonAll.length === ORIGIN_OPTIONS.length ? [ALL_VALUE] : nonAll;
+      const picked = newValue.filter((v) => v !== ALL_VALUE) as CardOrigin[];
+      next = picked.length === options.length ? [ALL_VALUE] : picked;
     }
 
-    setSelected(next);
-    onValueChange?.(
-      next.includes(ALL_VALUE)
-        ? [ALL_VALUE]
-        : (next as CardOrigin[])
-    );
+    onValueChange?.(next.includes(ALL_VALUE) ? fitSelectionToOrigins(next, options) : next);
   };
 
-  const { t } = useTranslation();
-  const anchor = useComboboxAnchor();
-
   const getLabel = (item: string) =>
-    item === ALL_VALUE ? t("all") : (ORIGIN_LABEL_MAP[item] ?? item);
+    item === ALL_VALUE ? t("all") : (CARD_ORIGIN_FULL_NAME[item as CardOrigin] ?? item);
 
   return (
     <Combobox
-      items={COMBOBOX_ITEMS}
+      items={[ALL_VALUE, ...options]}
       multiple
       value={selected}
       onValueChange={handleValueChange}
@@ -98,15 +90,9 @@ export function MultiselectForOrigin({
       <div className="relative">
         <ComboboxChips ref={anchor}>
           <ComboboxValue>
-            {isAllSelected ? (
-              <ComboboxChip>{t("all")}</ComboboxChip>
-            ) : (
-              selected.map((item) => (
-                <ComboboxChip key={item}>
-                  {getLabel(item)}
-                </ComboboxChip>
-              ))
-            )}
+            {selected.map((item) => (
+              <ComboboxChip key={item}>{getLabel(item)}</ComboboxChip>
+            ))}
           </ComboboxValue>
           <ComboboxChipsInput />
         </ComboboxChips>
@@ -151,6 +137,23 @@ export function MultiSelectForOriginField({
   labelKey,
 }: MultiSelectForOriginFieldProps) {
   const { t } = useTranslation();
+  const showAllId = useId();
+  const [showAll, setShowAll] = useState(false);
+  const { getValues, setValue } = useFormContext<DraftSettingsFormValues>();
+  const { data: collection, isError } = api.collections.get.useQuery();
+
+  const options = useMemo(
+    () => getAvailableOrigins(getOwnedOrigins(collection), showAll),
+    [collection, showAll]
+  );
+
+  useEffect(() => {
+    const current = getValues("origins");
+    const next = fitSelectionToOrigins(current, options);
+    if (!isSameSelection(current, next)) {
+      setValue("origins", next, { shouldDirty: false });
+    }
+  }, [options, getValues, setValue]);
 
   return (
     <FormField
@@ -162,8 +165,25 @@ export function MultiSelectForOriginField({
           <MultiselectForOrigin
             value={field.value}
             onValueChange={field.onChange}
+            options={options}
           />
           <FormMessage />
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id={showAllId}
+              checked={showAll}
+              onCheckedChange={(checked) => setShowAll(checked === true)}
+            />
+            <Label htmlFor={showAllId} className="font-normal">
+              {t("showAllExpansions")}
+            </Label>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            {isError ? t("collectionLoadError") : t("originCollectionHint")}{" "}
+            <Link href={COLLECTION_PROFILE_HREF} className="underline underline-offset-4">
+              {t("originCollectionHintLink")}
+            </Link>
+          </p>
         </FormItem>
       )}
     />
