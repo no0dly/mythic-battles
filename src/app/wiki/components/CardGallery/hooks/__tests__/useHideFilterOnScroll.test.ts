@@ -94,4 +94,21 @@ describe("useHideFilterOnScroll", () => {
     });
     expect(result.current.isFilterHidden).toBe(false);
   });
+
+  it("hideFilter collapses the filter without scrolling", () => {
+    mockMatchMedia(true);
+    const element = document.createElement("div");
+    Object.defineProperty(element, "scrollTop", { writable: true, value: 0 });
+    const scrollRef = createRef<HTMLDivElement>();
+    scrollRef.current = element;
+
+    const { result } = renderHook(() => useHideFilterOnScroll(scrollRef));
+
+    expect(result.current.isFilterHidden).toBe(false);
+
+    act(() => {
+      result.current.hideFilter();
+    });
+    expect(result.current.isFilterHidden).toBe(true);
+  });
 });
