@@ -251,6 +251,10 @@ export const DRAFT_POOL_ERROR = {
   NOT_ENOUGH_UNITS: "Not enough units for the draft size",
 } as const;
 
+export const DRAFT_PICK_ERROR = {
+  BROUGHT_UNIT_BANNED: "Brought unit is banned in this draft",
+} as const;
+
 export const DEFAULT_DRAFT_SETTINGS: DraftSettings = {
   user_allowed_points: 18,
   draft_size: 40,

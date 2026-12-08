@@ -14,6 +14,7 @@ import {
   DRAFT_RESET_REQUEST_STATUS,
   DRAFT_READY_CHECK_STATUS,
   DRAFT_POOL_ERROR,
+  DRAFT_PICK_ERROR,
 } from "@/types/constants";
 import {
   generateDraftPool,
@@ -640,7 +641,7 @@ export const draftsRouter = router({
       if (input.bringsWith && draftSettings.excluded_card_ids?.includes(input.bringsWith.card_id)) {
         throw new TRPCError({
           code: "BAD_REQUEST",
-          message: "Brought unit is banned in this draft",
+          message: DRAFT_PICK_ERROR.BROUGHT_UNIT_BANNED,
         });
       }
 

@@ -573,6 +573,7 @@ const translation = {
   banListUnitsLoadError: "Не удалось загрузить юнитов.",
   banListBannedCount: "Забанено: {{count}}",
   banListNoUnits: "Нет юнитов для драфта.",
+  banListBroughtUnitBanned: "Юнит, которого вы хотели взять вместе с картой, забанен в этом драфте.",
 } as const;
 
 export default translation;

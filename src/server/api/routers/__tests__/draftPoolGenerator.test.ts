@@ -291,7 +291,6 @@ describe("selectRandomMapSide", () => {
   });
 });
 
-
 describe("generateDraftPool - ban list", () => {
   const banned = makeCard("banned-1", CARD_TYPES.MONSTER, 1, CARD_ORIGIN.ASG, { brings: "companion-1" });
   const companion = makeCard("companion-1", CARD_TYPES.TROOP, 1, CARD_ORIGIN.ASG, { dependOn: "banned-1" });

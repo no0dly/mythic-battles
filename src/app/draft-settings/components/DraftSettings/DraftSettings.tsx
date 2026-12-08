@@ -82,13 +82,20 @@ export default function DraftSettings() {
     api.sessions.getById.useQuery({ id: sessionId! }, { enabled: !!sessionId });
 
   const otherPlayerIds = useMemo(() => {
+    const isPractice = isPracticeSelection({
+      mode: selectedMode,
+      opponentId: selectedOpponentId,
+      opponentIds: selectedOpponentIds,
+    });
     const ids = sessionId
       ? session && user
         ? getDraftPlayerIds(session).filter((id) => id !== user.id)
         : []
-      : selectedMode === GAME_MODE.ONE_VS_ONE
-        ? [selectedOpponentId]
-        : selectedOpponentIds;
+      : isPractice
+        ? []
+        : selectedMode === GAME_MODE.ONE_VS_ONE
+          ? [selectedOpponentId]
+          : selectedOpponentIds;
     return [...new Set(ids)].filter((id) => id && !isPracticePlayerId(id));
   }, [sessionId, session, user, selectedMode, selectedOpponentId, selectedOpponentIds]);
 

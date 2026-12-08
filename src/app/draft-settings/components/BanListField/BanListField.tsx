@@ -7,6 +7,7 @@ import { useFormContext, useWatch } from "react-hook-form";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { FormControl, FormField, FormItem, FormLabel } from "@/components/ui/form";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { UnitBanPicker } from "@/components/UnitBanPicker";
@@ -35,7 +36,7 @@ export function BanListField({ initialList, isLoading, isError }: BanListFieldPr
   const mode = useWatch({ control, name: "ban_mode" }) ?? BAN_MODE.MINE;
   const excludedIds = useWatch({ control, name: "excluded_card_ids" }) ?? [];
   const origins = useWatch({ control, name: "origins" });
-  const { cardsById } = useDraftableUnits();
+  const { cardsById, isLoading: isLoadingUnits } = useDraftableUnits();
   const appliedSignatureRef = useRef<string | null>(null);
   const sources = initialList?.sources ?? {};
 
@@ -62,24 +63,37 @@ export function BanListField({ initialList, isLoading, isError }: BanListFieldPr
 
   return (
     <div className="space-y-3">
-      <p className="text-sm font-medium leading-none">{t("banListTitle")}</p>
-      <Tabs
-        value={mode}
-        onValueChange={(value) => setValue("ban_mode", value as BanMode, { shouldDirty: true })}
-      >
-        <TabsList>
-          {BAN_MODE_VALUES.map((value) => (
-            <TabsTrigger key={value} value={value}>
-              {t(BAN_MODE_LABEL_KEYS[value])}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      <FormField
+        control={control}
+        name="ban_mode"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>{t("banListTitle")}</FormLabel>
+            <Tabs
+              value={field.value}
+              onValueChange={(value) => {
+                appliedSignatureRef.current = null;
+                field.onChange(value as BanMode);
+              }}
+            >
+              <FormControl>
+                <TabsList>
+                  {BAN_MODE_VALUES.map((value) => (
+                    <TabsTrigger key={value} value={value}>
+                      {t(BAN_MODE_LABEL_KEYS[value])}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </FormControl>
+            </Tabs>
+          </FormItem>
+        )}
+      />
       {isError ? (
         <Alert variant="destructive">
           <AlertDescription>{t("banListLoadError")}</AlertDescription>
         </Alert>
-      ) : isLoading ? (
+      ) : isLoading || isLoadingUnits ? (
         <Skeleton className="h-6 w-full" />
       ) : excludedIds.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("banListEmpty")}</p>

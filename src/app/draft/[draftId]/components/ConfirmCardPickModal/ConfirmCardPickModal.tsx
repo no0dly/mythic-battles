@@ -25,7 +25,7 @@ import { useParams } from "next/navigation";
 import { useUserProfile } from "@/hooks/useUserProfile";
 import { createOptimisticDraftUpdate, parseDraftHistory } from "@/utils/drafts/helpers";
 import type { Draft } from "@/types/database.types";
-import { DEFAULT_DRAFT_SETTINGS } from "@/types/constants";
+import { DEFAULT_DRAFT_SETTINGS, DRAFT_PICK_ERROR } from "@/types/constants";
 import { Badge } from "@/components/ui/badge";
 import { CardPreviewDialog } from "@/app/components/DraftInfo/components";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -59,17 +59,20 @@ export default function ConfirmCardPickModal({
   );
 
   const gameId = utils.drafts.getById.getData({ id: draftId })?.game_id;
-  const { data: gameSettings } = api.games.getGameSettings.useQuery(
+  const { data: gameSettings, isLoading: isGameSettingsLoading } = api.games.getGameSettings.useQuery(
     { game_id: gameId ?? "" },
     { enabled: !!gameId }
   );
-  const isBringsWithBanned =
-    !!card.extra?.bringsWith && !!gameSettings?.excluded_card_ids?.includes(card.extra.bringsWith.id);
-  const bringsWithData = isBringsWithBanned ? undefined : card.extra?.bringsWith;
-  const { data: bringsWithCard, isLoading: isBringsWithLoading } = api.cards.getById.useQuery(
+  // Until the settings load, the brought unit may be banned, so it is not offered.
+  const isBringsWithAllowed =
+    !!gameSettings && !gameSettings.excluded_card_ids?.includes(card.extra?.bringsWith?.id ?? "");
+  const bringsWithData = isBringsWithAllowed ? card.extra?.bringsWith : undefined;
+  const { data: bringsWithCard, isLoading: isBringsWithCardLoading } = api.cards.getById.useQuery(
     { id: bringsWithData?.id ?? "" },
     { enabled: isConfirmModalShown && !!bringsWithData }
   );
+
+  const isBringsWithLoading = !!card.extra?.bringsWith && (isGameSettingsLoading || isBringsWithCardLoading);
 
   // Derive picked card IDs for the current user to check if bringsWith is already picked
   const pickedCardIds = useMemo(() => {
@@ -161,7 +164,11 @@ export default function ConfirmCardPickModal({
         if (context?.previousDraft) {
           utils.drafts.getById.setData({ id: draftId }, context.previousDraft);
         }
-        toast.error(error.message || t("errorPickingCard"));
+        toast.error(
+          error.message === DRAFT_PICK_ERROR.BROUGHT_UNIT_BANNED
+            ? t("banListBroughtUnitBanned")
+            : error.message || t("errorPickingCard")
+        );
       },
     }
   );
@@ -278,10 +285,10 @@ export default function ConfirmCardPickModal({
                 )
             )}
 
-            {bringsWithData && (
+            {(bringsWithData || isBringsWithLoading) && (
               isBringsWithLoading
                 ? <Skeleton className="mt-3 h-10 w-full rounded-md" />
-                : bringsWithCard && (
+                : bringsWithData && bringsWithCard && (
                   <div className="mt-3 rounded-md border border-blue-200 bg-blue-50 px-3 py-2 dark:border-blue-800 dark:bg-blue-950">
                     <Tooltip>
                       <TooltipTrigger asChild>

@@ -1,7 +1,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { draftsRouter } from "../drafts";
-import { ALL_VALUE, CARD_ORIGIN, CARD_TYPES, DRAFT_STATUS, GAME_STATUS, SESSION_STATUS } from "@/types/constants";
+import {
+  ALL_VALUE,
+  CARD_ORIGIN,
+  CARD_TYPES,
+  DRAFT_PICK_ERROR,
+  DRAFT_STATUS,
+  GAME_STATUS,
+  SESSION_STATUS,
+} from "@/types/constants";
 import type { Card, Draft } from "@/types/database.types";
 
 const TEST_USER_ID = "00000000-0000-0000-0000-000000000001";
@@ -361,6 +369,6 @@ describe("draftsRouter.pickCard", () => {
         card_id: PARENT_ID,
         bringsWith: { card_id: BROUGHT_ID, cost: 1 },
       }),
-    ).rejects.toMatchObject({ code: "BAD_REQUEST", message: "Brought unit is banned in this draft" });
+    ).rejects.toMatchObject({ code: "BAD_REQUEST", message: DRAFT_PICK_ERROR.BROUGHT_UNIT_BANNED });
   });
 });

@@ -562,6 +562,7 @@ const translation = {
   banListUnitsLoadError: "Failed to load units.",
   banListBannedCount: "Banned: {{count}}",
   banListNoUnits: "No draftable units.",
+  banListBroughtUnitBanned: "The unit you tried to bring along is banned in this draft.",
 } as const;
 
 export default translation;
