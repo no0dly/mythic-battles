@@ -553,7 +553,7 @@ const translation = {
   collectionSave: "Сохранить",
   collectionSaved: "Коллекция сохранена",
   collectionSaveError: "Не удалось сохранить коллекцию",
-  collectionLoadError: "Не удалось загрузить коллекцию",
+  collectionLoadError: "Не удалось загрузить коллекцию.",
   collectionSelectAtLeastOne: "Выберите хотя бы одно дополнение",
   collectionNotEnoughUnits:
     "В вашей коллекции недостаточно юнитов для такого размера драфта. Уменьшите размер драфта или добавьте дополнения или юниты в профиле.",

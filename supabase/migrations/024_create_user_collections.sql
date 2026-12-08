@@ -23,6 +23,7 @@ CREATE TRIGGER update_user_collections_updated_at
 ALTER TABLE public.user_collections ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON public.user_collections FROM anon;
+GRANT SELECT, INSERT, UPDATE ON public.user_collections TO authenticated;
 
 DROP POLICY IF EXISTS "Users can view their own collection" ON public.user_collections;
 CREATE POLICY "Users can view their own collection" ON public.user_collections

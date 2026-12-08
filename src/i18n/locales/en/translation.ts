@@ -542,7 +542,7 @@ const translation = {
   collectionSave: "Save",
   collectionSaved: "Collection saved",
   collectionSaveError: "Failed to save collection",
-  collectionLoadError: "Failed to load collection",
+  collectionLoadError: "Failed to load collection.",
   collectionSelectAtLeastOne: "Select at least one expansion",
   collectionNotEnoughUnits:
     "Your collection doesn't have enough units for this draft size. Lower the draft size or add expansions or units in your profile.",

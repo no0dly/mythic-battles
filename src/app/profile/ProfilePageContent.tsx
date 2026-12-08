@@ -69,7 +69,7 @@ export const ProfilePageContent = ({
               </Button>
             )}
 
-            {userProfile && <CollectionSection />}
+            <CollectionSection />
           </div>
         </div>
       </div>
