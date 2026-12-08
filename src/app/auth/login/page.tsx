@@ -37,7 +37,9 @@ export default function LoginPage() {
       return;
     }
 
+    // The header is a server component in the root layout, which client navigation alone doesn't re-render.
     router.push("/");
+    router.refresh();
   };
 
   const handleSignUp = async (values: LoginFormValues) => {
