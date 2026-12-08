@@ -39,10 +39,10 @@ function CollectionForm({ initialOrigins }: CollectionFormProps) {
   });
   const ownedOrigins = useWatch({ control: form.control, name: "owned_origins" });
 
-  const { mutate: saveCollection, isPending } = api.collections.update.useMutation({
+  const { mutate: saveCollection, isPending } = api.users.updateProfile.useMutation({
     onSuccess: () => {
       toast.success(t("collectionSaved"));
-      void utils.collections.get.invalidate();
+      void utils.users.getCurrentUser.invalidate();
     },
     onError: (error) => {
       toast.error(error.message || t("collectionSaveError"));

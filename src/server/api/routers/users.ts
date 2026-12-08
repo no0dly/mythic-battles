@@ -2,7 +2,7 @@ import { z } from "zod";
 import { router, protectedProcedure, publicProcedure } from "@/server/api/trpc";
 import { TRPCError } from "@trpc/server";
 import type { UserProfile, Statistics, Json, UserSubset } from "@/types/database.types";
-import { zUuid } from "../schemas";
+import { zCardOrigin, zUuid } from "../schemas";
 import {
   compareStatisticsByRank,
   updateStatsAfterGame,
@@ -122,6 +122,7 @@ export const usersRouter = router({
       z.object({
         display_name: z.string().min(1).max(50).optional(),
         avatar_url: z.string().url().optional().or(z.literal("")),
+        owned_origins: z.array(zCardOrigin).min(1).optional(),
       })
     )
     .mutation(async ({ ctx, input }) => {
@@ -133,6 +134,9 @@ export const usersRouter = router({
       }
       if (input.avatar_url !== undefined) {
         updateData.avatar_url = input.avatar_url;
+      }
+      if (input.owned_origins !== undefined) {
+        updateData.owned_origins = [...new Set(input.owned_origins)];
       }
 
       const { data, error } = await ctx.supabase

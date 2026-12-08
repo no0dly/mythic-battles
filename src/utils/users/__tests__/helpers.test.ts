@@ -223,6 +223,7 @@ describe("isActiveUser", () => {
       },
       created_at: "2024-01-01T00:00:00Z",
       updated_at: new Date().toISOString(),
+      owned_origins: null,
     };
 
     expect(isActiveUser(user, 30)).toBe(true);
@@ -243,6 +244,7 @@ describe("isActiveUser", () => {
       },
       created_at: "2024-01-01T00:00:00Z",
       updated_at: new Date().toISOString(),
+      owned_origins: null,
     };
 
     expect(isActiveUser(user, 30)).toBe(false);
@@ -291,6 +293,7 @@ describe("compareUsersByRank", () => {
       },
       created_at: "2024-01-01T00:00:00Z",
       updated_at: "2024-01-01T00:00:00Z",
+      owned_origins: null,
     };
 
     const user2: UserProfile = {
@@ -323,6 +326,7 @@ describe("filterUsersByQuery", () => {
       },
       created_at: "2024-01-01T00:00:00Z",
       updated_at: "2024-01-01T00:00:00Z",
+      owned_origins: null,
     },
     {
       id: "2",
@@ -338,6 +342,7 @@ describe("filterUsersByQuery", () => {
       },
       created_at: "2024-01-01T00:00:00Z",
       updated_at: "2024-01-01T00:00:00Z",
+      owned_origins: null,
     },
   ];
 

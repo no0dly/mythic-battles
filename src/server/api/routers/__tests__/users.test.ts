@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { usersRouter } from "../users";
 import type { UserProfile } from "@/types/database.types";
 import { calculateWinRate } from "@/utils/users";
+import { CARD_ORIGIN } from "@/types/constants";
 
 const TEST_USER_UUID = "550e8400-e29b-41d4-a716-446655440000";
 
@@ -20,6 +21,7 @@ const mockUser: UserProfile = {
   },
   created_at: "2024-01-01T00:00:00Z",
   updated_at: "2024-01-01T00:00:00Z",
+  owned_origins: null,
 };
 
 const createMockContext = (overrides = {}) => ({
@@ -164,6 +166,56 @@ describe("usersRouter", () => {
       });
 
       expect(result.display_name).toBe("Updated Name");
+    });
+
+    describe("owned_origins", () => {
+      const createUpdateContext = () => {
+        const eq = vi.fn(() => ({
+          select: vi.fn(() => ({ single: vi.fn(() => ({ data: mockUser, error: null })) })),
+        }));
+        const update = vi.fn(() => ({ eq }));
+        const ctx = createMockContext({ supabase: { from: vi.fn(() => ({ update })) } }) as any;
+        return { ctx, update, eq };
+      };
+
+      it("saves the collection on the signed-in user's row, without duplicates", async () => {
+        const { ctx, update, eq } = createUpdateContext();
+
+        await usersRouter.createCaller(ctx).updateProfile({
+          owned_origins: [CARD_ORIGIN.COR, CARD_ORIGIN.COR, CARD_ORIGIN.POS],
+        });
+
+        expect(update).toHaveBeenCalledWith({ owned_origins: [CARD_ORIGIN.COR, CARD_ORIGIN.POS] });
+        expect(eq).toHaveBeenCalledWith("id", TEST_USER_UUID);
+      });
+
+      it("requires at least one origin", async () => {
+        const { ctx, update } = createUpdateContext();
+
+        await expect(
+          usersRouter.createCaller(ctx).updateProfile({ owned_origins: [] })
+        ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+        expect(update).not.toHaveBeenCalled();
+      });
+
+      it("rejects unknown origins", async () => {
+        const { ctx } = createUpdateContext();
+
+        await expect(
+          usersRouter.createCaller(ctx).updateProfile({ owned_origins: ["NOPE"] as any })
+        ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+      });
+
+      it("rejects anonymous callers", async () => {
+        const { ctx, update } = createUpdateContext();
+
+        await expect(
+          usersRouter
+            .createCaller({ ...ctx, session: null })
+            .updateProfile({ owned_origins: [CARD_ORIGIN.COR] })
+        ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+        expect(update).not.toHaveBeenCalled();
+      });
     });
   });
 

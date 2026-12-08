@@ -7,8 +7,8 @@ let mockResult: { data: unknown; isLoading: boolean; isError: boolean };
 
 vi.mock("@/trpc/client", () => ({
   api: {
-    collections: {
-      get: {
+    users: {
+      getCurrentUser: {
         useQuery: (_input: unknown, opts: { select: (data: unknown) => unknown }) => ({
           ...mockResult,
           data: mockResult.data === undefined ? undefined : opts.select(mockResult.data),
@@ -19,7 +19,7 @@ vi.mock("@/trpc/client", () => ({
 }));
 
 describe("useOwnedOrigins", () => {
-  it("falls back to every expansion while the collection loads", () => {
+  it("falls back to every expansion while the profile loads", () => {
     mockResult = { data: undefined, isLoading: true, isError: false };
 
     const { result } = renderHook(() => useOwnedOrigins());
@@ -32,7 +32,7 @@ describe("useOwnedOrigins", () => {
   });
 
   it("treats a user without a saved collection as owning every expansion", () => {
-    mockResult = { data: null, isLoading: false, isError: false };
+    mockResult = { data: { owned_origins: null }, isLoading: false, isError: false };
 
     expect(renderHook(() => useOwnedOrigins()).result.current.ownedOrigins).toEqual(
       ALL_CARD_ORIGINS
@@ -41,7 +41,7 @@ describe("useOwnedOrigins", () => {
 
   it("returns the saved expansions", () => {
     mockResult = {
-      data: { user_id: "u", owned_origins: [CARD_ORIGIN.POS], created_at: "", updated_at: "" },
+      data: { owned_origins: [CARD_ORIGIN.POS] },
       isLoading: false,
       isError: false,
     };

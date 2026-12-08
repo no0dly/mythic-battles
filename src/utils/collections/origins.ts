@@ -1,12 +1,12 @@
 import { ALL_CARD_ORIGINS, ALL_VALUE } from "@/types/constants";
-import type { CardOrigin, UserCollection } from "@/types/database.types";
+import type { CardOrigin } from "@/types/database.types";
 
 export type OriginSelection = (CardOrigin | typeof ALL_VALUE)[];
 
 /** A user without a saved collection owns every expansion. */
-export function getOwnedOrigins(collection: UserCollection | null | undefined): CardOrigin[] {
-  if (!collection) return ALL_CARD_ORIGINS;
-  return ALL_CARD_ORIGINS.filter((origin) => collection.owned_origins.includes(origin));
+export function getOwnedOrigins(savedOrigins: CardOrigin[] | null | undefined): CardOrigin[] {
+  if (!savedOrigins) return ALL_CARD_ORIGINS;
+  return ALL_CARD_ORIGINS.filter((origin) => savedOrigins.includes(origin));
 }
 
 export function getAvailableOrigins(owned: CardOrigin[], showAll: boolean): CardOrigin[] {

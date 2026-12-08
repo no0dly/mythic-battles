@@ -7,14 +7,14 @@ import type { CardOrigin } from "@/types/database.types";
 import type { DraftSettingsFormValues } from "@/app/draft-settings/components/DraftSettings/constants";
 import { MultiSelectForOriginField } from "../MultiselectForOrigin";
 
-let mockCollection: { owned_origins: CardOrigin[] } | null = null;
+let mockOwnedOrigins: CardOrigin[] | null = null;
 
 vi.mock("@/trpc/client", () => ({
   api: {
-    collections: {
-      get: {
+    users: {
+      getCurrentUser: {
         useQuery: (_input: unknown, opts: { select: (data: unknown) => unknown }) => ({
-          data: opts.select(mockCollection),
+          data: opts.select({ owned_origins: mockOwnedOrigins }),
           isLoading: false,
           isError: false,
         }),
@@ -50,7 +50,7 @@ const showAll = () => screen.getByRole("checkbox", { name: "showAllExpansions" }
 describe("MultiSelectForOriginField", () => {
   afterEach(() => {
     cleanup();
-    mockCollection = null;
+    mockOwnedOrigins = null;
   });
 
   it("keeps 'all' for a user without a saved collection, also with show all on", async () => {
@@ -62,14 +62,14 @@ describe("MultiSelectForOriginField", () => {
   });
 
   it("preselects the owned expansions as explicit origins", async () => {
-    mockCollection = { owned_origins: [CARD_ORIGIN.POS, CARD_ORIGIN.COR] };
+    mockOwnedOrigins = [CARD_ORIGIN.POS, CARD_ORIGIN.COR];
     render(<Harness />);
 
     await waitFor(() => expect(submitted()).toEqual([CARD_ORIGIN.COR, CARD_ORIGIN.POS]));
   });
 
   it("removes unowned expansions from the selection when show all is turned off", async () => {
-    mockCollection = { owned_origins: [CARD_ORIGIN.COR, CARD_ORIGIN.POS] };
+    mockOwnedOrigins = [CARD_ORIGIN.COR, CARD_ORIGIN.POS];
     render(<Harness />);
 
     fireEvent.click(showAll());

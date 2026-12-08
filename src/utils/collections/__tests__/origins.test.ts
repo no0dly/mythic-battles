@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { ALL_CARD_ORIGINS, ALL_VALUE, CARD_ORIGIN } from "@/types/constants";
-import type { UserCollection } from "@/types/database.types";
 import {
   fitSelectionToOrigins,
   getAvailableOrigins,
@@ -10,13 +9,6 @@ import {
 
 const OWNED = [CARD_ORIGIN.COR, CARD_ORIGIN.POS];
 
-const collection = (owned_origins: UserCollection["owned_origins"]): UserCollection => ({
-  user_id: "user-1",
-  owned_origins,
-  created_at: "2026-01-01T00:00:00Z",
-  updated_at: "2026-01-01T00:00:00Z",
-});
-
 describe("getOwnedOrigins", () => {
   it("treats a user without a collection as owning every expansion", () => {
     expect(getOwnedOrigins(null)).toEqual(ALL_CARD_ORIGINS);
@@ -24,7 +16,7 @@ describe("getOwnedOrigins", () => {
   });
 
   it("returns the saved origins in display order", () => {
-    expect(getOwnedOrigins(collection([CARD_ORIGIN.POS, CARD_ORIGIN.COR]))).toEqual([
+    expect(getOwnedOrigins([CARD_ORIGIN.POS, CARD_ORIGIN.COR])).toEqual([
       CARD_ORIGIN.COR,
       CARD_ORIGIN.POS,
     ]);

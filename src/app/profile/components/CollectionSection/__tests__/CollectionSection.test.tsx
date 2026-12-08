@@ -10,15 +10,15 @@ let mockQuery: { data: unknown; isLoading: boolean; isError: boolean };
 
 vi.mock("@/trpc/client", () => ({
   api: {
-    useUtils: () => ({ collections: { get: { invalidate: mockInvalidate } } }),
-    collections: {
-      get: {
+    useUtils: () => ({ users: { getCurrentUser: { invalidate: mockInvalidate } } }),
+    users: {
+      getCurrentUser: {
         useQuery: (_input: unknown, opts: { select: (data: unknown) => unknown }) => ({
           ...mockQuery,
           data: mockQuery.isError ? undefined : opts.select(mockQuery.data),
         }),
       },
-      update: {
+      updateProfile: {
         useMutation: (opts?: any) => ({
           mutate: (values: unknown) => {
             mockMutate(values);
@@ -57,7 +57,7 @@ describe("CollectionSection", () => {
   });
 
   beforeEach(() => {
-    mockQuery = { data: null, isLoading: false, isError: false };
+    mockQuery = { data: { owned_origins: null }, isLoading: false, isError: false };
   });
 
   afterEach(() => {
@@ -75,7 +75,7 @@ describe("CollectionSection", () => {
 
   it("checks only the saved expansions", () => {
     mockQuery = {
-      data: { user_id: "u", owned_origins: [CARD_ORIGIN.COR], created_at: "", updated_at: "" },
+      data: { owned_origins: [CARD_ORIGIN.COR] },
       isLoading: false,
       isError: false,
     };

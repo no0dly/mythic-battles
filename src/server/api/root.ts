@@ -10,8 +10,6 @@ import { mapsRouter } from "./routers/maps";
 import { draftResetRequestsRouter } from "./routers/draft-reset-requests";
 import { draftReadyChecksRouter } from "./routers/draft-ready-checks";
 import { sharedDraftsRouter } from "./routers/shared-drafts";
-import { collectionsRouter } from "./routers/collections";
-
 export const appRouter = router({
   cards: cardsRouter,
   friendships: friendshipsRouter,
@@ -24,7 +22,6 @@ export const appRouter = router({
   draftResetRequests: draftResetRequestsRouter,
   draftReadyChecks: draftReadyChecksRouter,
   sharedDrafts: sharedDraftsRouter,
-  collections: collectionsRouter,
 });
 
 export type AppRouter = typeof appRouter;
