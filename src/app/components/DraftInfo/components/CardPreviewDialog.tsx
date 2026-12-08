@@ -24,7 +24,7 @@ export function CardPreviewDialog({ card, onClose }: CardPreviewDialogProps) {
       }}
     >
       <DialogContent
-        className="flex max-h-[min(90dvh,calc(100dvh-2rem))] max-w-2xl flex-col overflow-hidden border bg-white p-0 dark:bg-white"
+        className="flex max-h-[min(90dvh,calc(100svh-2rem))] max-w-2xl flex-col overflow-hidden border bg-white p-0 dark:bg-white"
         showCloseButton={false}
         aria-describedby={undefined}
       >
@@ -43,7 +43,7 @@ export function CardPreviewDialog({ card, onClose }: CardPreviewDialogProps) {
             <X className="h-6 w-6" />
           </Button>
 
-          <div className="min-h-0 flex-1 overflow-y-auto p-4 pt-14">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-4 pt-14 touch-scroll-y">
             {card ? <CardPreviewPanel card={card} /> : null}
           </div>
         </div>

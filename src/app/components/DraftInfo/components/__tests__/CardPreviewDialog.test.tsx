@@ -35,11 +35,11 @@ describe("CardPreviewDialog", () => {
     render(<CardPreviewDialog card={card} onClose={vi.fn()} />);
 
     const dialog = screen.getByRole("dialog");
-    expect(dialog.className).toContain("max-h-[min(90dvh,calc(100dvh-2rem))]");
+    expect(dialog.className).toContain("max-h-[min(90dvh,calc(100svh-2rem))]");
     expect(dialog.className).toContain("overflow-hidden");
-    expect(screen.getByTestId("card-preview-panel").parentElement?.className).toContain(
-      "overflow-y-auto",
-    );
+    const scrollRegion = screen.getByTestId("card-preview-panel").parentElement;
+    expect(scrollRegion?.className).toContain("overflow-y-auto");
+    expect(scrollRegion?.className).toContain("touch-scroll-y");
   });
 
   it("closes when the close control is activated", () => {
