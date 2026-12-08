@@ -9,6 +9,7 @@ const HIDE_AFTER_SCROLL_TOP_PX = 40;
 /**
  * On mobile viewports, hides a chrome block while the linked element scrolls down,
  * and shows it again when the user scrolls up. Desktop always reports visible.
+ * Manual show/hide overrides scroll until the next opposing scroll gesture.
  */
 export function useHideFilterOnScroll(scrollRef: RefObject<HTMLElement | null>) {
   const [isMobile, setIsMobile] = useState(false);
@@ -65,5 +66,6 @@ export function useHideFilterOnScroll(scrollRef: RefObject<HTMLElement | null>) 
     isMobile,
     isFilterHidden: isMobile && isFilterHidden,
     showFilter: () => setIsFilterHidden(false),
+    hideFilter: () => setIsFilterHidden(true),
   };
 }

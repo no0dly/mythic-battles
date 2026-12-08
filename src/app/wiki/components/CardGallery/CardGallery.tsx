@@ -28,6 +28,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import useResponsiveColumns from "./hooks/useResponsiveColumns";
 import { useHideFilterOnScroll } from "./hooks/useHideFilterOnScroll";
 import { Button } from "@/components/ui/button";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import styles from "./CardGallery.module.css";
 
@@ -49,7 +50,8 @@ export default function CardGallery() {
   const selectedOrigins = useSelectedOrigins();
   const parentRef = useRef<HTMLDivElement>(null);
   const columns = useResponsiveColumns();
-  const { isFilterHidden, showFilter } = useHideFilterOnScroll(parentRef);
+  const { isMobile, isFilterHidden, showFilter, hideFilter } =
+    useHideFilterOnScroll(parentRef);
 
   const isLoading = cardsLoading || mapsLoading;
 
@@ -124,25 +126,43 @@ export default function CardGallery() {
   return (
     <div className="h-full flex flex-col">
       <div className="sticky top-0 z-10 bg-background mb-1">
-        <div
-          className={cn(
-            "flex flex-col gap-2 overflow-hidden transition-[max-height,opacity] duration-200 ease-out",
-            isFilterHidden ? "max-h-0 opacity-0 pointer-events-none" : "max-h-[40rem] opacity-100",
-          )}
-          aria-hidden={isFilterHidden}
-        >
-          <CardGalleryFilter uniqueCosts={uniqueCosts} uniqueOrigins={uniqueOrigins} />
-          <p className="text-sm text-muted-foreground py-2">{cardsSummary}</p>
-        </div>
-
-        {isFilterHidden ? (
+        {isMobile ? (
           <div className="flex items-center justify-between gap-2 py-1">
-            <p className="text-sm text-muted-foreground py-2">{cardsSummary}</p>
-            <Button type="button" variant="outline" size="sm" onClick={showFilter}>
-              {t("wikiShowFilters")}
+            <p className="text-sm text-muted-foreground">{cardsSummary}</p>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              onClick={isFilterHidden ? showFilter : hideFilter}
+              aria-label={t(isFilterHidden ? "wikiShowFilters" : "wikiHideFilters")}
+              aria-expanded={!isFilterHidden}
+            >
+              {isFilterHidden ? <ChevronDown /> : <ChevronUp />}
             </Button>
           </div>
         ) : null}
+
+        <div
+          className={cn(
+            "grid transition-[grid-template-rows,opacity] duration-300 ease-in-out",
+            isFilterHidden ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100",
+          )}
+          aria-hidden={isFilterHidden}
+        >
+          <div
+            className={cn(
+              "min-h-0 overflow-hidden",
+              isFilterHidden && "pointer-events-none",
+            )}
+          >
+            <div className="flex flex-col gap-2 pb-1">
+              <CardGalleryFilter uniqueCosts={uniqueCosts} uniqueOrigins={uniqueOrigins} />
+              {!isMobile ? (
+                <p className="text-sm text-muted-foreground py-2">{cardsSummary}</p>
+              ) : null}
+            </div>
+          </div>
+        </div>
       </div>
 
       <div

@@ -177,6 +177,7 @@ const translation = {
   },
   showingCards: "Показано {{count}} из {{total}} карт",
   wikiShowFilters: "Показать фильтры",
+  wikiHideFilters: "Скрыть фильтры",
   noCardsFoundMatchingYourFilters: "Карты, соответствующие вашим фильтрам, не найдены",
   errorLoadingCards: "Ошибка загрузки карт",
   artOfWarCards: "Карты искусства войны",
