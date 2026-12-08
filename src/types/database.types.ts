@@ -1,4 +1,4 @@
-import { CARD_CLASS, CARD_ORIGIN, CARD_TYPES, GAME_STATUS, SESSION_STATUS, DRAFT_STATUS, GAME_INVITATION_STATUS, DRAFT_RESET_REQUEST_STATUS, DRAFT_READY_CHECK_STATUS, FRIENDSHIP_STATUS, WIN_CONDITION, MAP_TYPE, MAP_SIDE, GAME_MODE, TEAM } from "./constants"
+import { CARD_CLASS, CARD_ORIGIN, CARD_TYPES, GAME_STATUS, SESSION_STATUS, DRAFT_STATUS, GAME_INVITATION_STATUS, DRAFT_RESET_REQUEST_STATUS, DRAFT_READY_CHECK_STATUS, FRIENDSHIP_STATUS, WIN_CONDITION, MAP_TYPE, MAP_SIDE, GAME_MODE, TEAM, BAN_MODE } from "./constants"
 import { ValueOf } from "./interfaces"
 
 export type Json =
@@ -27,9 +27,12 @@ export type UserProfile = {
   statistics: Statistics
   /** Owned expansions; null means the user owns every expansion. */
   owned_origins: CardOrigin[] | null
+  /** Card IDs banned from drafts this user creates. */
+  excluded_card_ids: string[]
 }
 
 export type GameMode = ValueOf<typeof GAME_MODE>
+export type BanMode = ValueOf<typeof BAN_MODE>
 export type Team = ValueOf<typeof TEAM>
 /** user id -> team, only set for team modes */
 export type PlayerTeams = Record<string, Team>
@@ -161,6 +164,9 @@ export type DraftSettings = {
   troop_attachment_amount: number
   origins: (CardOrigin | "all")[]
   maps: (string | "all")[]
+  /** Missing in games created before ban lists, which means no bans. */
+  excluded_card_ids?: string[]
+  ban_mode?: BanMode
 }
 
 export type WinCondition = ValueOf<typeof WIN_CONDITION>;

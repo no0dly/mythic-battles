@@ -37,6 +37,33 @@ vi.mock("react-i18next", () => ({
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
+const SAVED_BAN = "saved-ban";
+const NEW_BAN = "new-ban";
+
+vi.mock("@/hooks", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks")>()),
+  useUserProfile: () => ({ user: { excluded_card_ids: [SAVED_BAN] } }),
+}));
+
+vi.mock("@/components/UnitBanPicker", () => ({
+  UnitBanPicker: ({
+    origins,
+    excludedIds,
+    onChange,
+  }: {
+    origins: string[];
+    excludedIds: string[];
+    onChange: (ids: string[]) => void;
+  }) => (
+    <div>
+      <p data-testid="picker-origins">{origins.join(",")}</p>
+      <button type="button" onClick={() => onChange([...excludedIds, NEW_BAN])}>
+        ban unit
+      </button>
+    </div>
+  ),
+}));
+
 const checkboxFor = (origin: keyof typeof CARD_ORIGIN_FULL_NAME) =>
   screen.getByRole("checkbox", { name: CARD_ORIGIN_FULL_NAME[origin] });
 
@@ -103,9 +130,38 @@ describe("CollectionSection", () => {
     fireEvent.click(screen.getByRole("button", { name: "collectionSave" }));
 
     await waitFor(() =>
-      expect(mockMutate).toHaveBeenCalledWith({ owned_origins: [CARD_ORIGIN.POS] })
+      expect(mockMutate).toHaveBeenCalledWith({
+        owned_origins: [CARD_ORIGIN.POS],
+        excluded_card_ids: [SAVED_BAN],
+      })
     );
     expect(mockInvalidate).toHaveBeenCalled();
+  });
+
+  it("lists units only for owned expansions and saves new bans with the collection", async () => {
+    mockQuery = {
+      data: { owned_origins: [CARD_ORIGIN.COR, CARD_ORIGIN.POS] },
+      isLoading: false,
+      isError: false,
+    };
+    render(<CollectionSection />);
+
+    expect(screen.getByTestId("picker-origins").textContent).toBe(
+      ALL_CARD_ORIGINS.filter((origin) => origin === CARD_ORIGIN.COR || origin === CARD_ORIGIN.POS).join(",")
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "ban unit" }));
+    fireEvent.click(checkboxFor(CARD_ORIGIN.POS));
+    expect(screen.getByTestId("picker-origins").textContent).toBe(CARD_ORIGIN.COR);
+
+    fireEvent.click(screen.getByRole("button", { name: "collectionSave" }));
+
+    await waitFor(() =>
+      expect(mockMutate).toHaveBeenCalledWith({
+        owned_origins: [CARD_ORIGIN.COR],
+        excluded_card_ids: [SAVED_BAN, NEW_BAN],
+      })
+    );
   });
 
   it("shows an error when the collection can't be loaded", () => {

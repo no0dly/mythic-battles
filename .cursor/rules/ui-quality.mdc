@@ -1,0 +1,17 @@
+---
+description: User-visible UI must cover the feature with convenient usable design; run ui-review on UI diffs.
+globs: src/app/**/*.tsx,src/components/**/*.tsx
+alwaysApply: false
+---
+
+# UI quality
+
+Functionality the ticket ships must be fully covered by a convenient UI. Visual redesign is out of scope unless asked.
+
+When reviewing or finishing a UI change:
+
+1. Follow `.agents/skills/ui-review/SKILL.md` and its checklist.
+2. Hard fails: missing loading/empty/error, unreachable primary action, untranslated copy, unnamed icon controls, mobile-blocked tasks, text `loading` instead of Skeleton/`Loader`.
+3. Prefer shadcn/ui + existing patterns in `CODING_STANDARDS.md` (Forms, Data fetching, Translations).
+
+In `/factory`, this is Gate 3 (after code review, before council).

@@ -112,6 +112,7 @@ The skills live in `.agents/skills/` in the main checkout. They are gitignored, 
 | --- | --- |
 | Pages, layouts, routes, `"use client"`, metadata, images, route handlers, `src/middleware.ts` | `.agents/skills/next-best-practices/SKILL.md`, then the topic files it links to that match the diff |
 | Any React component or hook | `.agents/skills/vercel-react-best-practices/SKILL.md`, then the rule files in `rules/` for the categories involved (waterfalls, bundle size, re-renders) |
+| User-visible UI in a review or `/factory` Gate 3 | `.agents/skills/ui-review/SKILL.md` (usable coverage of the feature, not visual redesign) |
 | Migrations, RLS policies, SQL, indexes | `.agents/skills/supabase-postgres-best-practices/SKILL.md` and the matching `references/` files |
 | Supabase auth, clients, realtime, storage | `.agents/skills/supabase/SKILL.md` |
 

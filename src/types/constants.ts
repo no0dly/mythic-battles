@@ -238,8 +238,21 @@ export const ALL_CARD_ORIGINS = Object.keys(CARD_ORIGIN_FULL_NAME) as CardOrigin
 export const COLLECTION_SECTION_ID = "collection";
 export const COLLECTION_PROFILE_HREF = `/profile#${COLLECTION_SECTION_ID}`;
 
+/** Which saved ban lists a new draft starts from. */
+export const BAN_MODE = {
+  MINE: "mine",
+  COMBINED: "combined",
+  NONE: "none",
+} as const;
+
+export const BAN_MODE_VALUES = [BAN_MODE.MINE, BAN_MODE.COMBINED, BAN_MODE.NONE] as const;
+
 export const DRAFT_POOL_ERROR = {
   NOT_ENOUGH_UNITS: "Not enough units for the draft size",
+} as const;
+
+export const DRAFT_PICK_ERROR = {
+  BROUGHT_UNIT_BANNED: "Brought unit is banned in this draft",
 } as const;
 
 export const DEFAULT_DRAFT_SETTINGS: DraftSettings = {

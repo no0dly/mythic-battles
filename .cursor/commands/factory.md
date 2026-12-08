@@ -38,7 +38,7 @@ Tell the user in two or three sentences which ticket you took, the branch, and t
 
 ## 5. Quality gates
 
-Run the four gates in order. A gate passes before the next one starts, and any code change made in gates 2 to 4 sends you back through gate 1. Commit after gate 1 passes, and again after each round of fixes, so reviewers always read committed work.
+Run the five gates in order. A gate passes before the next one starts, and any code change made in gates 2 to 5 sends you back through gate 1. Commit after gate 1 passes, and again after each round of fixes, so reviewers always read committed work.
 
 Each gate gets at most three rounds of fixes. If one still fails after that, stop and work out why. If the cause is in the ticket's code, comment on the issue with what is failing and the error, leave the ticket In Progress, push the branch, open the pull request as a draft with `--draft`, and report to the user.
 
@@ -56,13 +56,21 @@ Follow `.agents/skills/code-review/SKILL.md` in the main checkout, using these i
 
 Fix every hard violation and every missing or wrong requirement. For each judgement call, either fix it or write one line in the pull request on why it stays. Remove scope creep instead of justifying it.
 
-### Gate 3: council
+### Gate 3: UI quality
 
-Follow `.agents/skills/council/SKILL.md`. The delegates are Claude Opus (`claude-opus-5-5-high`), GPT Sol (`gpt-5.6-sol-high`) and Gemini (`gemini-4-neon-high`). If one is unavailable, say so to the user; don't substitute another model. Each delegate is read-only and gets the issue, the acceptance criteria, `git diff origin/main...HEAD`, `CODING_STANDARDS.md`, and the gate 2 findings with how each was resolved. Ask each one for a score out of 10 and its blocking findings.
+Follow `.agents/skills/ui-review/SKILL.md` in the main checkout. Fixed point `origin/main`. Spec from the same issue as gate 2.
+
+This gate checks **usable coverage**: every user-facing capability the ticket ships must be easy to find, understand, and finish. It is not a visual redesign pass. Skip with `no UI change` when the diff has no user-visible surface.
+
+Fix every hard fail from the checklist. For each judgement call, either fix it or write one line in the pull request on why it stays. Record a short UI table (or `no UI change`) under Testing in the pull request.
+
+### Gate 4: council
+
+Follow `.agents/skills/council/SKILL.md`. The delegates are Claude Opus (`claude-opus-5-5-high`), GPT Sol (`gpt-5.6-sol-high`) and Gemini (`gemini-4-neon-high`). If one is unavailable, say so to the user; don't substitute another model. Each delegate is read-only and gets the issue, the acceptance criteria, `git diff origin/main...HEAD`, `CODING_STANDARDS.md`, the gate 2 findings with how each was resolved, and the gate 3 UI findings (or `no UI change`). Ask each one for a score out of 10 and its blocking findings.
 
 The gate passes when every delegate scores 8 or higher and reports no blocking finding. Check each finding against the code yourself. Fix the ones that are right and within the ticket, decline the rest with a reason, then request a fresh round. Keep the scope of the ticket; the council doesn't add requirements. Record every round in the "Council review" table of the pull request.
 
-### Gate 4: e2e
+### Gate 5: e2e
 
 Run `node scripts/factory.mjs e2e`. It runs against production, so read "E2E tests" in `AGENTS.md` first, and follow it in any e2e test you add or change.
 
@@ -105,6 +113,7 @@ Closes #<issue>
 ## Testing
 - Checks: lint, typecheck, unit tests, build
 - Code review: <findings per axis and how each was resolved>
+- UI review: <hard fails fixed / judgement calls kept, or "no UI change">
 - E2E: <specs that passed, specs skipped and why, pre-existing failures>
 - Media: <number of screenshots and videos captured, or "no UI change">
 

@@ -25,10 +25,12 @@ import Loader from "@/components/Loader";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/trpc/client";
 import {
+  BAN_MODE,
   DEFAULT_DRAFT_SETTINGS,
   GAME_MODE,
   GAME_MODE_DEFAULT_SETTINGS,
   SOLO_PRACTICE_PLAYER_ID,
+  isPracticePlayerId,
 } from "@/types/constants";
 import { useMemo, useEffect } from "react";
 import { Game, GameMode, Session } from "@/types/database.types";
@@ -42,6 +44,7 @@ import {
 } from "@/utils/drafts/turnOrder";
 import { GameModeField } from "@/app/draft-settings/components/GameModeField";
 import { MultiplayerOpponentsField } from "@/app/draft-settings/components/MultiplayerOpponentsField";
+import { BanListField, useDraftBanList } from "@/app/draft-settings/components/BanListField";
 
 export default function DraftSettings() {
   const { t } = useTranslation();
@@ -65,13 +68,38 @@ export default function DraftSettings() {
       gods_amount: DEFAULT_DRAFT_SETTINGS.gods_amount,
       titans_amount: DEFAULT_DRAFT_SETTINGS.titans_amount,
       troop_attachment_amount: DEFAULT_DRAFT_SETTINGS.troop_attachment_amount,
+      ban_mode: BAN_MODE.MINE,
+      excluded_card_ids: [],
     },
   });
 
   const selectedMode = useWatch({ control: form.control, name: "mode" });
+  const banMode = useWatch({ control: form.control, name: "ban_mode" });
+  const selectedOpponentId = useWatch({ control: form.control, name: "opponentId" });
+  const selectedOpponentIds = useWatch({ control: form.control, name: "opponentIds" });
 
   const { data: session, isLoading: isLoadingSession } =
     api.sessions.getById.useQuery({ id: sessionId! }, { enabled: !!sessionId });
+
+  const otherPlayerIds = useMemo(() => {
+    const isPractice = isPracticeSelection({
+      mode: selectedMode,
+      opponentId: selectedOpponentId,
+      opponentIds: selectedOpponentIds,
+    });
+    const ids = sessionId
+      ? session && user
+        ? getDraftPlayerIds(session).filter((id) => id !== user.id)
+        : []
+      : isPractice
+        ? []
+        : selectedMode === GAME_MODE.ONE_VS_ONE
+          ? [selectedOpponentId]
+          : selectedOpponentIds;
+    return [...new Set(ids)].filter((id) => id && !isPracticePlayerId(id));
+  }, [sessionId, session, user, selectedMode, selectedOpponentId, selectedOpponentIds]);
+
+  const banList = useDraftBanList(banMode, otherPlayerIds);
 
   useEffect(() => {
     if (sessionId && session && user) {
@@ -365,9 +393,16 @@ export default function DraftSettings() {
                 labelKey="troopAttachmentAmount"
               />
             </div>
+            <div className="max-w-[400px]">
+              <BanListField
+                initialList={banList.result}
+                isLoading={banList.isLoading}
+                isError={banList.isError}
+              />
+            </div>
           </div>
           </div>
-          <div className="flex-shrink-0 mt-auto flex justify-end">
+          <div className="sticky bottom-0 z-10 mt-auto -mx-4 flex justify-end border-t bg-background px-4 py-4 sm:-mx-6 sm:px-6">
             <ShimmerButton
               type="submit"
               className="px-8 py-4 text-lg font-semibold"
@@ -376,7 +411,14 @@ export default function DraftSettings() {
                 isCreatingSessionPending ||
                 isCreatingGamePending
               }
-              disabled={isLoading || isLoadingSession || isLoadingCollection || isCollectionError}
+              disabled={
+                isLoading ||
+                isLoadingSession ||
+                isLoadingCollection ||
+                isCollectionError ||
+                banList.isLoading ||
+                banList.isError
+              }
             >
               {form.formState.isSubmitting ? t("loading") : t("generateDraft")}
             </ShimmerButton>

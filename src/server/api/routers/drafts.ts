@@ -2,7 +2,7 @@ import { z } from "zod";
 import { router, publicProcedure, protectedProcedure } from "../trpc";
 import { TRPCError } from "@trpc/server";
 import type { Draft, Card, GameMap, DraftHistory, DraftPick, DraftSettings, CardOrigin, DraftResetRequest, DraftReadyCheck, GameInvitation } from "@/types/database.types";
-import { zUuid } from "../schemas";
+import { zExcludedCardIds, zUuid } from "../schemas";
 import {
   DRAFT_STATUS,
   DEFAULT_DRAFT_SETTINGS,
@@ -14,6 +14,7 @@ import {
   DRAFT_RESET_REQUEST_STATUS,
   DRAFT_READY_CHECK_STATUS,
   DRAFT_POOL_ERROR,
+  DRAFT_PICK_ERROR,
 } from "@/types/constants";
 import {
   generateDraftPool,
@@ -62,6 +63,7 @@ export const draftsRouter = router({
         origins: z
           .array(z.union([z.enum(Object.values(CARD_ORIGIN) as [CardOrigin, ...CardOrigin[]]), z.literal(ALL_VALUE)]))
           .default(DEFAULT_DRAFT_SETTINGS.origins),
+        excluded_card_ids: zExcludedCardIds.default([]),
         player1_id: zUuid.optional(),
       })
     )
@@ -93,6 +95,7 @@ export const draftsRouter = router({
         troop_attachment_amount: input.troop_attachment_amount,
         origins: input.origins,
         maps: DEFAULT_DRAFT_SETTINGS.maps,
+        excluded_card_ids: input.excluded_card_ids,
       };
 
       // Generate draft pool
@@ -254,6 +257,7 @@ export const draftsRouter = router({
         maps: z
           .array(z.union([z.string(), z.literal(ALL_VALUE)]))
           .default(DEFAULT_DRAFT_SETTINGS.maps),
+        excluded_card_ids: zExcludedCardIds.default([]),
         player1_id: zUuid.optional(),
         player2_id: zUuid.optional(),
         mode: zGameMode.default(GAME_MODE.ONE_VS_ONE),
@@ -273,6 +277,7 @@ export const draftsRouter = router({
         titans_amount: input.titans_amount,
         troop_attachment_amount: input.troop_attachment_amount,
         origins: input.origins,
+        excluded_card_ids: input.excluded_card_ids,
       });
 
       // Step 2: Create draft record with the generated pool
@@ -630,6 +635,13 @@ export const draftsRouter = router({
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "Invalid draft settings: user_allowed_points not found",
+        });
+      }
+
+      if (input.bringsWith && draftSettings.excluded_card_ids?.includes(input.bringsWith.card_id)) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: DRAFT_PICK_ERROR.BROUGHT_UNIT_BANNED,
         });
       }
 
