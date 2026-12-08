@@ -27,6 +27,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useOwnedOrigins } from "@/hooks";
 import {
   ALL_CARD_ORIGINS,
@@ -180,16 +181,16 @@ export function MultiSelectForOriginField({
               {t("showAllExpansions")}
             </Label>
           </div>
-          <p className="text-sm text-muted-foreground">
-            {isLoading
-              ? t("loading")
-              : isError
-                ? t("collectionLoadError")
-                : t("originCollectionHint")}{" "}
-            <Link href={COLLECTION_PROFILE_HREF} className="underline underline-offset-4">
-              {t("originCollectionHintLink")}
-            </Link>
-          </p>
+          {isLoading ? (
+            <Skeleton className="h-4 w-64" />
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              {isError ? t("collectionLoadError") : t("originCollectionHint")}{" "}
+              <Link href={COLLECTION_PROFILE_HREF} className="underline underline-offset-4">
+                {t("originCollectionHintLink")}
+              </Link>
+            </p>
+          )}
         </FormItem>
       )}
     />
