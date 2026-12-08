@@ -56,45 +56,64 @@ function CollectionForm({ initialOrigins, initialExcludedIds }: CollectionFormPr
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit((values) => saveCollection(values))} className="space-y-4">
-        <FormField
-          control={form.control}
-          name="owned_origins"
-          render={() => (
-            <FormItem>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {ALL_CARD_ORIGINS.map((origin) => (
-                  <FormField
-                    key={origin}
-                    control={form.control}
-                    name="owned_origins"
-                    render={({ field }) => (
-                      <FormItem className="flex flex-row items-center gap-2">
-                        <FormControl>
-                          <Checkbox
-                            checked={field.value.includes(origin)}
-                            onCheckedChange={(checked) =>
-                              field.onChange(
-                                checked
-                                  ? [...field.value, origin]
-                                  : field.value.filter((value) => value !== origin)
-                              )
-                            }
-                          />
-                        </FormControl>
-                        <FormLabel className="font-normal">{CARD_ORIGIN_FULL_NAME[origin]}</FormLabel>
-                      </FormItem>
-                    )}
-                  />
-                ))}
-              </div>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <div className="space-y-2">
-          <h3 className="text-sm font-medium">{t("banListUnitsTitle")}</h3>
-          <p className="text-sm text-muted-foreground">{t("banListUnitsDescription")}</p>
+      <form onSubmit={form.handleSubmit((values) => saveCollection(values))} className="space-y-6">
+        <section className="space-y-3">
+          <div className="space-y-1">
+            <h3 className="text-sm font-medium">{t("collectionExpansionsTitle")}</h3>
+            <p className="text-sm text-muted-foreground">{t("collectionExpansionsDescription")}</p>
+          </div>
+          <FormField
+            control={form.control}
+            name="owned_origins"
+            render={() => (
+              <FormItem>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {ALL_CARD_ORIGINS.map((origin) => (
+                    <FormField
+                      key={origin}
+                      control={form.control}
+                      name="owned_origins"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-center gap-2">
+                          <FormControl>
+                            <Checkbox
+                              checked={field.value.includes(origin)}
+                              onCheckedChange={(checked) =>
+                                field.onChange(
+                                  checked
+                                    ? [...field.value, origin]
+                                    : field.value.filter((value) => value !== origin)
+                                )
+                              }
+                            />
+                          </FormControl>
+                          <FormLabel className="font-normal">
+                            {CARD_ORIGIN_FULL_NAME[origin]}
+                          </FormLabel>
+                        </FormItem>
+                      )}
+                    />
+                  ))}
+                </div>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="outline" onClick={() => setAll(ALL_CARD_ORIGINS)}>
+              {t("collectionSelectAll")}
+            </Button>
+            <Button type="button" variant="outline" onClick={() => setAll([])}>
+              {t("collectionClearAll")}
+            </Button>
+          </div>
+        </section>
+
+        <section className="space-y-3 border-t pt-6">
+          <div className="space-y-1">
+            <h3 className="text-sm font-medium">{t("banListUnitsTitle")}</h3>
+            <p className="text-sm text-muted-foreground">{t("banListUnitsDescription")}</p>
+          </div>
           <FormField
             control={form.control}
             name="excluded_card_ids"
@@ -106,22 +125,14 @@ function CollectionForm({ initialOrigins, initialExcludedIds }: CollectionFormPr
               />
             )}
           />
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" variant="outline" onClick={() => setAll(ALL_CARD_ORIGINS)}>
-            {t("collectionSelectAll")}
-          </Button>
-          <Button type="button" variant="outline" onClick={() => setAll([])}>
-            {t("collectionClearAll")}
-          </Button>
-          <Button
-            type="submit"
-            className="sm:ml-auto"
-            loading={isPending}
-            disabled={ownedOrigins.length === 0}
-          >
-            {t("collectionSave")}
-          </Button>
+        </section>
+
+        <div className="sticky bottom-0 z-10 -mx-6 border-t bg-card px-6 py-4">
+          <div className="flex justify-end">
+            <Button type="submit" loading={isPending} disabled={ownedOrigins.length === 0}>
+              {t("collectionSave")}
+            </Button>
+          </div>
         </div>
       </form>
     </Form>

@@ -536,7 +536,10 @@ const translation = {
   versusShort: "vs",
   collectionTitle: "Collection",
   collectionDescription:
-    "Mark the expansions you own. Draft setup offers only these by default.",
+    "Choose the expansions you own, then ban units you do not want in drafts you create.",
+  collectionExpansionsTitle: "Expansions",
+  collectionExpansionsDescription:
+    "Draft setup offers these expansions by default. Unowned expansions hide their units below.",
   collectionSelectAll: "Select all",
   collectionClearAll: "Clear all",
   collectionSave: "Save",
@@ -557,11 +560,15 @@ const translation = {
   banListLoadError: "Failed to load the players' ban lists.",
   banListRemove: "Remove {{name}} from the ban list",
   banListDraftOnlyHint: "Changes here apply to this draft only.",
-  banListUnitsTitle: "Units",
-  banListUnitsDescription: "Uncheck units to ban them from drafts you create.",
+  banListUnitsTitle: "Ban list",
+  banListUnitsDescription:
+    "Open an expansion and uncheck units to ban them. Banned units stay saved if you un-own the expansion later.",
   banListUnitsLoadError: "Failed to load units.",
   banListBannedCount: "Banned: {{count}}",
   banListNoUnits: "No draftable units.",
+  banListPickExpansionsFirst: "Select at least one expansion above to manage its units.",
+  banListAllowAllInOrigin: "Allow all",
+  banListBanAllInOrigin: "Ban all",
   banListBroughtUnitBanned: "The unit you tried to bring along is banned in this draft.",
 } as const;
 

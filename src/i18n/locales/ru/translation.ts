@@ -547,7 +547,10 @@ const translation = {
   versusShort: "vs",
   collectionTitle: "Коллекция",
   collectionDescription:
-    "Отметьте дополнения, которые у вас есть. При настройке драфта по умолчанию будут предложены только они.",
+    "Выберите дополнения, которые у вас есть, и забаньте юнитов, которых не хотите видеть в создаваемых драфтах.",
+  collectionExpansionsTitle: "Дополнения",
+  collectionExpansionsDescription:
+    "При настройке драфта по умолчанию предлагаются эти дополнения. Без галочки юниты дополнения ниже не показываются.",
   collectionSelectAll: "Выбрать все",
   collectionClearAll: "Снять все",
   collectionSave: "Сохранить",
@@ -568,11 +571,15 @@ const translation = {
   banListLoadError: "Не удалось загрузить бан-листы игроков.",
   banListRemove: "Убрать {{name}} из бан-листа",
   banListDraftOnlyHint: "Изменения здесь действуют только для этого драфта.",
-  banListUnitsTitle: "Юниты",
-  banListUnitsDescription: "Снимите галочку с юнита, чтобы забанить его в драфтах, которые вы создаёте.",
+  banListUnitsTitle: "Бан-лист",
+  banListUnitsDescription:
+    "Откройте дополнение и снимите галочки с юнитов, которых хотите забанить. Баны сохраняются, даже если вы снимете дополнение.",
   banListUnitsLoadError: "Не удалось загрузить юнитов.",
   banListBannedCount: "Забанено: {{count}}",
   banListNoUnits: "Нет юнитов для драфта.",
+  banListPickExpansionsFirst: "Отметьте хотя бы одно дополнение выше, чтобы управлять его юнитами.",
+  banListAllowAllInOrigin: "Разрешить все",
+  banListBanAllInOrigin: "Забанить все",
   banListBroughtUnitBanned: "Юнит, которого вы хотели взять вместе с картой, забанен в этом драфте.",
 } as const;
 
