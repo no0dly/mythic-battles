@@ -559,7 +559,8 @@ const translation = {
   banListEmpty: "No banned units.",
   banListLoadError: "Failed to load the players' ban lists.",
   banListRemove: "Remove {{name}} from the ban list",
-  banListDraftOnlyHint: "Changes here apply to this draft only.",
+  banListDraftOnlyHint:
+    "Changes here apply to this draft only. Switching the mode rebuilds the list and discards edits.",
   banListUnitsTitle: "Ban list",
   banListUnitsDescription:
     "Open an expansion and uncheck units to ban them. Banned units stay saved if you un-own the expansion later.",

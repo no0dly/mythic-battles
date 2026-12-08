@@ -402,7 +402,7 @@ export default function DraftSettings() {
             </div>
           </div>
           </div>
-          <div className="flex-shrink-0 mt-auto flex justify-end">
+          <div className="sticky bottom-0 z-10 mt-auto -mx-4 flex justify-end border-t bg-background px-4 py-4 sm:-mx-6 sm:px-6">
             <ShimmerButton
               type="submit"
               className="px-8 py-4 text-lg font-semibold"

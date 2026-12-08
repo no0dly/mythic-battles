@@ -121,7 +121,12 @@ export function BanListField({ initialList, isLoading, isError }: BanListFieldPr
         </ul>
       )}
       <p className="text-sm text-muted-foreground">{t("banListDraftOnlyHint")}</p>
-      <UnitBanPicker origins={pickerOrigins} excludedIds={excludedIds} onChange={setExcluded} />
+      <UnitBanPicker
+        origins={pickerOrigins}
+        excludedIds={excludedIds}
+        onChange={setExcluded}
+        defaultOpen={false}
+      />
     </div>
   );
 }

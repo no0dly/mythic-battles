@@ -118,7 +118,7 @@ describe("BanListField", () => {
     render(<Harness />);
 
     fireEvent.click(screen.getByRole("button", { name: "banListRemove:Medusa" }));
-    // Owned expansions start open, so the unit checkboxes are already on the page.
+    fireEvent.click(screen.getByRole("button", { name: /Poseidon/ }));
     fireEvent.click(screen.getByRole("checkbox", { name: /Minotaur/ }));
 
     expect(bannedLabels()).toEqual(["Minotaur"]);

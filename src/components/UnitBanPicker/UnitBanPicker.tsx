@@ -19,10 +19,17 @@ interface UnitBanPickerProps {
   origins: CardOrigin[];
   excludedIds: string[];
   onChange: (excludedIds: string[]) => void;
+  /** When true (default), every listed expansion starts expanded. */
+  defaultOpen?: boolean;
 }
 
 /** Lists draftable units per expansion; an unchecked unit is banned. */
-export function UnitBanPicker({ origins, excludedIds, onChange }: UnitBanPickerProps) {
+export function UnitBanPicker({
+  origins,
+  excludedIds,
+  onChange,
+  defaultOpen = true,
+}: UnitBanPickerProps) {
   const { t } = useTranslation();
   const idPrefix = useId();
   const { unitsByOrigin, isLoading, isError } = useDraftableUnits();
@@ -77,10 +84,10 @@ export function UnitBanPicker({ origins, excludedIds, onChange }: UnitBanPickerP
         </p>
       )}
       <Accordion
-        key={origins.join(",")}
+        key={`${origins.join(",")}:${defaultOpen}`}
         type="multiple"
         variant="outline"
-        defaultValue={origins}
+        defaultValue={defaultOpen ? origins : []}
       >
         {origins.map((origin) => {
           const units = unitsByOrigin.get(origin) ?? [];
