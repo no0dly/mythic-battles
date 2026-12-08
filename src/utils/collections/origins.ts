@@ -6,7 +6,8 @@ export type OriginSelection = (CardOrigin | typeof ALL_VALUE)[];
 /** A user without a saved collection owns every expansion. */
 export function getOwnedOrigins(savedOrigins: CardOrigin[] | null | undefined): CardOrigin[] {
   if (!savedOrigins) return ALL_CARD_ORIGINS;
-  return ALL_CARD_ORIGINS.filter((origin) => savedOrigins.includes(origin));
+  const owned = ALL_CARD_ORIGINS.filter((origin) => savedOrigins.includes(origin));
+  return owned.length > 0 ? owned : ALL_CARD_ORIGINS;
 }
 
 export function getAvailableOrigins(owned: CardOrigin[], showAll: boolean): CardOrigin[] {

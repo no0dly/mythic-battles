@@ -15,6 +15,10 @@ describe("getOwnedOrigins", () => {
     expect(getOwnedOrigins(undefined)).toEqual(ALL_CARD_ORIGINS);
   });
 
+  it("falls back to every expansion when no saved origin is recognised", () => {
+    expect(getOwnedOrigins(["NOPE"] as never)).toEqual(ALL_CARD_ORIGINS);
+  });
+
   it("returns the saved origins in display order", () => {
     expect(getOwnedOrigins([CARD_ORIGIN.POS, CARD_ORIGIN.COR])).toEqual([
       CARD_ORIGIN.COR,

@@ -47,7 +47,7 @@ export default function DraftSettings() {
   const { t } = useTranslation();
   const { friends, isLoading } = useFriends();
   const { user } = useUserProfile();
-  const { isLoading: isLoadingCollection } = useOwnedOrigins();
+  const { isLoading: isLoadingCollection, isError: isCollectionError } = useOwnedOrigins();
   const router = useRouter();
   const searchParams = useSearchParams();
   const sessionId = searchParams.get("sessionId");
@@ -376,7 +376,7 @@ export default function DraftSettings() {
                 isCreatingSessionPending ||
                 isCreatingGamePending
               }
-              disabled={isLoading || isLoadingSession || isLoadingCollection}
+              disabled={isLoading || isLoadingSession || isLoadingCollection || isCollectionError}
             >
               {form.formState.isSubmitting ? t("loading") : t("generateDraft")}
             </ShimmerButton>
