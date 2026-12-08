@@ -176,6 +176,7 @@ const translation = {
     troop_attachment: "Troop Attachment",
   },
   showingCards: "Showing {{count}} of {{total}} cards",
+  wikiShowFilters: "Show filters",
   noCardsFoundMatchingYourFilters: "No cards found matching your filters",
   errorLoadingCards: "Error loading cards",
   artOfWarCards: "Art of War Cards",

@@ -176,6 +176,7 @@ const translation = {
     troop_attachment: "Подкрепление войск",
   },
   showingCards: "Показано {{count}} из {{total}} карт",
+  wikiShowFilters: "Показать фильтры",
   noCardsFoundMatchingYourFilters: "Карты, соответствующие вашим фильтрам, не найдены",
   errorLoadingCards: "Ошибка загрузки карт",
   artOfWarCards: "Карты искусства войны",
