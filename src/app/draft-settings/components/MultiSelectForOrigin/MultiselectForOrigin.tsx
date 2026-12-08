@@ -27,19 +27,21 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { api } from "@/trpc/client";
-import { ALL_CARD_ORIGINS, ALL_VALUE, CARD_ORIGIN_FULL_NAME } from "@/types/constants";
+import { useOwnedOrigins } from "@/hooks";
+import {
+  ALL_CARD_ORIGINS,
+  ALL_VALUE,
+  CARD_ORIGIN_FULL_NAME,
+  COLLECTION_PROFILE_HREF,
+} from "@/types/constants";
 import type { CardOrigin } from "@/types/database.types";
 import type { DraftSettingsFormValues } from "@/app/draft-settings/components/DraftSettings/constants";
 import {
   fitSelectionToOrigins,
   getAvailableOrigins,
-  getOwnedOrigins,
   isSameSelection,
   type OriginSelection,
 } from "@/utils/collections";
-
-const COLLECTION_PROFILE_HREF = "/profile#collection";
 
 interface MultiselectForOriginProps {
   value?: OriginSelection;
@@ -140,11 +142,11 @@ export function MultiSelectForOriginField({
   const showAllId = useId();
   const [showAll, setShowAll] = useState(false);
   const { getValues, setValue } = useFormContext<DraftSettingsFormValues>();
-  const { data: collection, isError } = api.collections.get.useQuery();
+  const { ownedOrigins, isLoading, isError } = useOwnedOrigins();
 
   const options = useMemo(
-    () => getAvailableOrigins(getOwnedOrigins(collection), showAll),
-    [collection, showAll]
+    () => getAvailableOrigins(ownedOrigins, showAll),
+    [ownedOrigins, showAll]
   );
 
   useEffect(() => {
@@ -179,7 +181,11 @@ export function MultiSelectForOriginField({
             </Label>
           </div>
           <p className="text-sm text-muted-foreground">
-            {isError ? t("collectionLoadError") : t("originCollectionHint")}{" "}
+            {isLoading
+              ? t("loading")
+              : isError
+                ? t("collectionLoadError")
+                : t("originCollectionHint")}{" "}
             <Link href={COLLECTION_PROFILE_HREF} className="underline underline-offset-4">
               {t("originCollectionHintLink")}
             </Link>

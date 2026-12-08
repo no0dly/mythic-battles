@@ -12,7 +12,13 @@ let mockCollection: { owned_origins: CardOrigin[] } | null = null;
 vi.mock("@/trpc/client", () => ({
   api: {
     collections: {
-      get: { useQuery: () => ({ data: mockCollection, isError: false }) },
+      get: {
+        useQuery: (_input: unknown, opts: { select: (data: unknown) => unknown }) => ({
+          data: opts.select(mockCollection),
+          isLoading: false,
+          isError: false,
+        }),
+      },
     },
   },
 }));

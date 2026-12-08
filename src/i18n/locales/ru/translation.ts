@@ -545,7 +545,7 @@ const translation = {
   resetWaitingForOthers: "Вы согласились на сброс. Ждём остальных игроков.",
   selectWinningTeam: "Выберите команду-победителя",
   versusShort: "vs",
-  collection: "Коллекция",
+  collectionTitle: "Коллекция",
   collectionDescription:
     "Отметьте дополнения, которые у вас есть. При настройке драфта по умолчанию будут предложены только они.",
   collectionSelectAll: "Выбрать все",

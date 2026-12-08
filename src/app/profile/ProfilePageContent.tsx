@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useUserProfile } from "@/hooks/useUserProfile";
 import { useTranslation } from "react-i18next";
 import PageLayout from "@/components/PageLayout";
-import { CollectionSection } from "./components/CollectionSection";
+import { CollectionSection } from "@/app/profile/components/CollectionSection";
 
 interface ProfilePageContentProps {
   handleSignOut: () => Promise<void>;

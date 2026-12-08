@@ -18,14 +18,10 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { ALL_CARD_ORIGINS, CARD_ORIGIN_FULL_NAME } from "@/types/constants";
+import { useOwnedOrigins } from "@/hooks";
+import { ALL_CARD_ORIGINS, CARD_ORIGIN_FULL_NAME, COLLECTION_SECTION_ID } from "@/types/constants";
 import type { CardOrigin } from "@/types/database.types";
-import { getOwnedOrigins } from "@/utils/collections";
-import {
-  COLLECTION_SECTION_ID,
-  getCollectionSchema,
-  type CollectionFormValues,
-} from "./constants";
+import { getCollectionSchema, type CollectionFormValues } from "./constants";
 
 const SKELETON_ROWS = 6;
 
@@ -117,12 +113,12 @@ function CollectionForm({ initialOrigins }: CollectionFormProps) {
 
 export function CollectionSection() {
   const { t } = useTranslation();
-  const { data: collection, isLoading, isError } = api.collections.get.useQuery();
+  const { ownedOrigins, isLoading, isError } = useOwnedOrigins();
 
   return (
     <Card id={COLLECTION_SECTION_ID} className="scroll-mt-20">
       <CardHeader>
-        <CardTitle>{t("collection")}</CardTitle>
+        <CardTitle>{t("collectionTitle")}</CardTitle>
         <CardDescription>{t("collectionDescription")}</CardDescription>
       </CardHeader>
       <CardContent>
@@ -137,7 +133,7 @@ export function CollectionSection() {
             <AlertDescription>{t("collectionLoadError")}</AlertDescription>
           </Alert>
         ) : (
-          <CollectionForm initialOrigins={getOwnedOrigins(collection)} />
+          <CollectionForm initialOrigins={ownedOrigins} />
         )}
       </CardContent>
     </Card>

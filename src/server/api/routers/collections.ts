@@ -2,7 +2,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { router, protectedProcedure } from "@/server/api/trpc";
 import type { UserCollection } from "@/types/database.types";
-import { zCardOrigin } from "../schemas";
+import { zCardOrigin } from "@/server/api/schemas";
 
 export const collectionsRouter = router({
   // Returns null when the user never saved a collection, which means they own every expansion

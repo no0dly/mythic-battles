@@ -12,7 +12,12 @@ vi.mock("@/trpc/client", () => ({
   api: {
     useUtils: () => ({ collections: { get: { invalidate: mockInvalidate } } }),
     collections: {
-      get: { useQuery: () => mockQuery },
+      get: {
+        useQuery: (_input: unknown, opts: { select: (data: unknown) => unknown }) => ({
+          ...mockQuery,
+          data: mockQuery.isError ? undefined : opts.select(mockQuery.data),
+        }),
+      },
       update: {
         useMutation: (opts?: any) => ({
           mutate: (values: unknown) => {
@@ -107,7 +112,7 @@ describe("CollectionSection", () => {
     mockQuery = { data: undefined, isLoading: false, isError: true };
     render(<CollectionSection />);
 
-    screen.getByText("collectionLoadError");
+    expect(screen.queryByText("collectionLoadError")).not.toBeNull();
     expect(screen.queryByRole("checkbox")).toBeNull();
   });
 });

@@ -534,7 +534,7 @@ const translation = {
   resetWaitingForOthers: "You approved the reset. Waiting for the other players.",
   selectWinningTeam: "Select winning team",
   versusShort: "vs",
-  collection: "Collection",
+  collectionTitle: "Collection",
   collectionDescription:
     "Mark the expansions you own. Draft setup offers only these by default.",
   collectionSelectAll: "Select all",

@@ -3,7 +3,7 @@
 import { useTranslation } from "react-i18next";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useFriends, useUserProfile } from "@/hooks";
+import { useFriends, useOwnedOrigins, useUserProfile } from "@/hooks";
 import { ShimmerButton } from "@/components/ui/shimmer-button";
 import { toast } from "sonner";
 import { Form } from "@/components/ui/form";
@@ -47,6 +47,7 @@ export default function DraftSettings() {
   const { t } = useTranslation();
   const { friends, isLoading } = useFriends();
   const { user } = useUserProfile();
+  const { isLoading: isLoadingCollection } = useOwnedOrigins();
   const router = useRouter();
   const searchParams = useSearchParams();
   const sessionId = searchParams.get("sessionId");
@@ -375,7 +376,7 @@ export default function DraftSettings() {
                 isCreatingSessionPending ||
                 isCreatingGamePending
               }
-              disabled={isLoading || isLoadingSession}
+              disabled={isLoading || isLoadingSession || isLoadingCollection}
             >
               {form.formState.isSubmitting ? t("loading") : t("generateDraft")}
             </ShimmerButton>
