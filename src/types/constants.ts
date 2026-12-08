@@ -233,6 +233,15 @@ export const MAP_TYPE = {
 
 export const ALL_VALUE = "all" as const;
 
+export const ALL_CARD_ORIGINS = Object.keys(CARD_ORIGIN_FULL_NAME) as CardOrigin[];
+
+export const COLLECTION_SECTION_ID = "collection";
+export const COLLECTION_PROFILE_HREF = `/profile#${COLLECTION_SECTION_ID}`;
+
+export const DRAFT_POOL_ERROR = {
+  NOT_ENOUGH_UNITS: "Not enough units for the draft size",
+} as const;
+
 export const DEFAULT_DRAFT_SETTINGS: DraftSettings = {
   user_allowed_points: 18,
   draft_size: 40,

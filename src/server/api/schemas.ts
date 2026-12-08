@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { GAME_MODE_VALUES, TEAM } from "@/types/constants";
+import { CARD_ORIGIN, GAME_MODE_VALUES, TEAM } from "@/types/constants";
+import type { CardOrigin } from "@/types/database.types";
 
 /**
  * UUID validation schema
@@ -11,6 +12,8 @@ export const zUuid = z.string().refine(
 );
 
 export const zGameMode = z.enum(GAME_MODE_VALUES);
+
+export const zCardOrigin = z.enum(Object.values(CARD_ORIGIN) as [CardOrigin, ...CardOrigin[]]);
 
 export const zTeam = z.union([z.literal(TEAM.FIRST), z.literal(TEAM.SECOND)]);
 

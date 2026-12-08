@@ -3,7 +3,7 @@
 import { useTranslation } from "react-i18next";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useFriends, useUserProfile } from "@/hooks";
+import { useFriends, useOwnedOrigins, useUserProfile } from "@/hooks";
 import { ShimmerButton } from "@/components/ui/shimmer-button";
 import { toast } from "sonner";
 import { Form } from "@/components/ui/form";
@@ -19,6 +19,7 @@ import {
   getDraftSettingsSchema,
   isPracticeSelection,
   getTeammateFromSlots,
+  getDraftCreationErrorMessage,
 } from "./constants";
 import Loader from "@/components/Loader";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -46,6 +47,7 @@ export default function DraftSettings() {
   const { t } = useTranslation();
   const { friends, isLoading } = useFriends();
   const { user } = useUserProfile();
+  const { isLoading: isLoadingCollection, isError: isCollectionError } = useOwnedOrigins();
   const router = useRouter();
   const searchParams = useSearchParams();
   const sessionId = searchParams.get("sessionId");
@@ -191,7 +193,7 @@ export default function DraftSettings() {
     onSuccess: inviteCreation,
     onError: (error) => {
       console.error("Error creating session:", error);
-      toast.error(`${t("errorCreatingSession")}: ${error.message}`);
+      toast.error(getDraftCreationErrorMessage(t, "errorCreatingSession", error.message));
     },
   });
 
@@ -203,7 +205,7 @@ export default function DraftSettings() {
         }),
       onError: (error) => {
         console.error("Error creating game:", error);
-        toast.error(`${t("errorCreatingGame")}: ${error.message}`);
+        toast.error(getDraftCreationErrorMessage(t, "errorCreatingGame", error.message));
       },
     });
 
@@ -374,7 +376,7 @@ export default function DraftSettings() {
                 isCreatingSessionPending ||
                 isCreatingGamePending
               }
-              disabled={isLoading || isLoadingSession}
+              disabled={isLoading || isLoadingSession || isLoadingCollection || isCollectionError}
             >
               {form.formState.isSubmitting ? t("loading") : t("generateDraft")}
             </ShimmerButton>

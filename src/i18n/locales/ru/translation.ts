@@ -545,6 +545,21 @@ const translation = {
   resetWaitingForOthers: "Вы согласились на сброс. Ждём остальных игроков.",
   selectWinningTeam: "Выберите команду-победителя",
   versusShort: "vs",
+  collectionTitle: "Коллекция",
+  collectionDescription:
+    "Отметьте дополнения, которые у вас есть. При настройке драфта по умолчанию будут предложены только они.",
+  collectionSelectAll: "Выбрать все",
+  collectionClearAll: "Снять все",
+  collectionSave: "Сохранить",
+  collectionSaved: "Коллекция сохранена",
+  collectionSaveError: "Не удалось сохранить коллекцию",
+  collectionLoadError: "Не удалось загрузить коллекцию.",
+  collectionSelectAtLeastOne: "Выберите хотя бы одно дополнение",
+  collectionNotEnoughUnits:
+    "В вашей коллекции недостаточно юнитов для такого размера драфта. Уменьшите размер драфта или добавьте дополнения или юниты в профиле.",
+  showAllExpansions: "Показать все дополнения",
+  originCollectionHint: "Дополнения берутся из вашей коллекции.",
+  originCollectionHintLink: "Изменить коллекцию",
 } as const;
 
 export default translation;

@@ -25,6 +25,8 @@ export type UserProfile = {
   created_at: string
   updated_at: string
   statistics: Statistics
+  /** Owned expansions; null means the user owns every expansion. */
+  owned_origins: CardOrigin[] | null
 }
 
 export type GameMode = ValueOf<typeof GAME_MODE>

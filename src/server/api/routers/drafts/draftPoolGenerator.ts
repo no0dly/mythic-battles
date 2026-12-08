@@ -8,7 +8,7 @@ import {
 } from "./helpers";
 import { MAX_DRAFT_ITERATIONS, SPECIAL_CASE_UNITS } from "./constants";
 import { DraftPoolConfig } from "@/types/draft-settings.types";
-import { ALL_VALUE, CARD_TYPES, MAP_SIDE_VALUES } from "@/types/constants";
+import { ALL_VALUE, CARD_TYPES, DRAFT_POOL_ERROR, MAP_SIDE_VALUES } from "@/types/constants";
 
 type CardSelectionResult = {
   selectedIds: string[];
@@ -225,7 +225,7 @@ function fillRemainingDraftSize(
     // Early exit: no cards available
     if (!canMakeProgress(state.cardPools)) {
       if (state.size < draftSize) {
-        throw new Error("Not enough units for the draft size");
+        throw new Error(DRAFT_POOL_ERROR.NOT_ENOUGH_UNITS);
       }
       break;
     }
