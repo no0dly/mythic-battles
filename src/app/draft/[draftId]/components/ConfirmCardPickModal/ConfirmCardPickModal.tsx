@@ -58,7 +58,14 @@ export default function ConfirmCardPickModal({
     { enabled: isConfirmModalShown && !!companionId }
   );
 
-  const bringsWithData = card.extra?.bringsWith;
+  const gameId = utils.drafts.getById.getData({ id: draftId })?.game_id;
+  const { data: gameSettings } = api.games.getGameSettings.useQuery(
+    { game_id: gameId ?? "" },
+    { enabled: !!gameId }
+  );
+  const isBringsWithBanned =
+    !!card.extra?.bringsWith && !!gameSettings?.excluded_card_ids?.includes(card.extra.bringsWith.id);
+  const bringsWithData = isBringsWithBanned ? undefined : card.extra?.bringsWith;
   const { data: bringsWithCard, isLoading: isBringsWithLoading } = api.cards.getById.useQuery(
     { id: bringsWithData?.id ?? "" },
     { enabled: isConfirmModalShown && !!bringsWithData }

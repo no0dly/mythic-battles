@@ -1,2 +1,2 @@
 export { BanListField } from "./BanListField";
-export { useDraftBanList } from "./useDraftBanList";
+export { useDraftBanList } from "./hooks/useDraftBanList";

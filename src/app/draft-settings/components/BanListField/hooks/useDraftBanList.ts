@@ -4,6 +4,7 @@ import { api } from "@/trpc/client";
 import { BAN_MODE } from "@/types/constants";
 import type { BanMode } from "@/types/database.types";
 import { buildBanList, type PlayerBanList } from "@/utils/collections";
+import { formatDisplayName } from "@/utils/users";
 
 /**
  * The ban list a new draft starts from, built from the creator's profile and, in combined mode,
@@ -25,7 +26,11 @@ export function useDraftBanList(mode: BanMode, otherPlayerIds: string[]) {
       excluded_card_ids: user.excluded_card_ids ?? [],
     };
     if (needsOthers && !others.data) return undefined;
-    return buildBanList(mode, needsOthers ? [mine, ...(others.data ?? [])] : [mine]);
+    const othersLists = (others.data ?? []).map((list) => ({
+      ...list,
+      display_name: formatDisplayName(list.display_name),
+    }));
+    return buildBanList(mode, needsOthers ? [mine, ...othersLists] : [mine]);
   }, [user, mode, needsOthers, others.data]);
 
   return {

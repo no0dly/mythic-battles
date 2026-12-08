@@ -7,6 +7,7 @@ import { useFormContext, useWatch } from "react-hook-form";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { UnitBanPicker } from "@/components/UnitBanPicker";
 import { useDraftableUnits } from "@/hooks";
@@ -79,7 +80,7 @@ export function BanListField({ initialList, isLoading, isError }: BanListFieldPr
           <AlertDescription>{t("banListLoadError")}</AlertDescription>
         </Alert>
       ) : isLoading ? (
-        <p className="text-sm text-muted-foreground">{t("loading")}</p>
+        <Skeleton className="h-6 w-full" />
       ) : excludedIds.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("banListEmpty")}</p>
       ) : (

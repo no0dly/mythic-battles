@@ -1,7 +1,6 @@
 import { z } from "zod";
 import {
   ALL_VALUE,
-  BAN_MODE_VALUES,
   CARD_ORIGIN,
   CARD_ORIGIN_FULL_NAME,
   DRAFT_POOL_ERROR,
@@ -11,6 +10,7 @@ import {
   isPracticePlayerId,
 } from "@/types/constants";
 import type { BanMode, CardOrigin, DraftSettings, GameMode } from "@/types/database.types";
+import { zBanMode } from "@/server/api/schemas";
 
 /**
  * Draft settings form values (includes opponents in addition to draft settings)
@@ -72,7 +72,7 @@ export const getDraftSettingsSchema = (t: (key: string) => string) =>
         .array(z.union([z.enum(Object.values(CARD_ORIGIN)), z.literal(ALL_VALUE)]))
         .min(1, t("requiredField")),
       maps: z.array(z.string()).min(1, t("requiredField")),
-      ban_mode: z.enum(BAN_MODE_VALUES),
+      ban_mode: zBanMode,
       excluded_card_ids: z.array(z.string()),
     })
     .superRefine((values, ctx) => {

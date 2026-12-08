@@ -637,6 +637,13 @@ export const draftsRouter = router({
         });
       }
 
+      if (input.bringsWith && draftSettings.excluded_card_ids?.includes(input.bringsWith.card_id)) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Brought unit is banned in this draft",
+        });
+      }
+
       const playerAllowedPoints = draftSettings.user_allowed_points;
       const pickingPlayerId = draftData.current_turn_user_id;
 

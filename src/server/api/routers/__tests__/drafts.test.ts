@@ -324,3 +324,43 @@ describe("draftsRouter.finishDraft", () => {
   });
 });
 
+
+describe("draftsRouter.pickCard", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  const PARENT_ID = "40000000-0000-0000-0000-000000000001";
+  const BROUGHT_ID = "40000000-0000-0000-0000-000000000002";
+
+  it("rejects bringing a unit banned in this draft", async () => {
+    const from = vi.fn((table: string) => {
+      switch (table) {
+        case "drafts":
+          return createSelectChain({ data: createDraftRecord({ draft_pool: [PARENT_ID] }), error: null });
+        case "cards":
+          return createSelectChain({
+            data: { cost: 3, unit_type: CARD_TYPES.HERO, extra: { bringsWith: { id: BROUGHT_ID, cost: 1 } } },
+            error: null,
+          });
+        case "games":
+          return createSelectChain({
+            data: { draft_settings: { user_allowed_points: 15, excluded_card_ids: [BROUGHT_ID] } },
+            error: null,
+          });
+        default:
+          throw new Error(`Unexpected table: ${table}`);
+      }
+    });
+    const caller = draftsRouter.createCaller({
+      supabase: { from },
+      session: { user: { id: TEST_USER_ID } },
+    } as any);
+
+    await expect(
+      caller.pickCard({
+        draft_id: TEST_DRAFT_ID,
+        card_id: PARENT_ID,
+        bringsWith: { card_id: BROUGHT_ID, cost: 1 },
+      }),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST", message: "Brought unit is banned in this draft" });
+  });
+});
