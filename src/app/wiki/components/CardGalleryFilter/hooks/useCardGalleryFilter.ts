@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ChangeEvent } from "react";
+import { useMemo, useState, type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 import debounce from "debounce";
 import {
@@ -26,6 +26,13 @@ export function useCardGalleryFilter(uniqueCosts: number[], uniqueOrigins: CardO
   const selectedMapTypes = useSelectedMapTypes();
   const selectedOrigins = useSelectedOrigins();
   const [searchInputValue, setSearchInputValue] = useState(searchName);
+  const [prevSearchName, setPrevSearchName] = useState(searchName);
+
+  // Keep the controlled input in sync when Clear (or other store writes) change searchName.
+  if (searchName !== prevSearchName) {
+    setPrevSearchName(searchName);
+    setSearchInputValue(searchName);
+  }
 
   const {
     setSearchName,
@@ -33,12 +40,8 @@ export function useCardGalleryFilter(uniqueCosts: number[], uniqueOrigins: CardO
     setSelectedCosts,
     setSelectedMapTypes,
     setSelectedOrigins,
-    clearFilters,
+    clearFilters: clearFilterStore,
   } = useFilterActions();
-
-  useEffect(() => {
-    setSearchInputValue(searchName);
-  }, [searchName]);
 
   const mapsSelected = selectedTypes.includes(MAPS_FILTER_VALUE);
 
@@ -142,6 +145,13 @@ export function useCardGalleryFilter(uniqueCosts: number[], uniqueOrigins: CardO
     } else {
       setSelectedOrigins(values);
     }
+  };
+
+  const clearFilters = () => {
+    debouncedSetSearchName.clear();
+    setSearchInputValue("");
+    setPrevSearchName("");
+    clearFilterStore();
   };
 
   return {
