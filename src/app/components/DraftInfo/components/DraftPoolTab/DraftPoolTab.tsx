@@ -1,16 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Card, DraftPick, UserSubset } from "@/types/database.types";
 import { CARD_TYPES } from "@/types/constants";
 import { DraftPoolPlayerRail, type DraftPoolRailPick } from "./DraftPoolPlayerRail";
 import { DraftPoolCard } from "./DraftPoolCard";
 import { DraftPoolInspector } from "./DraftPoolInspector";
-import {
-  INSPECT_SCROLL_DELAY_MS,
-  draftPoolCardElementId,
-} from "./constants";
+import { draftPoolCardElementId } from "./constants";
 
 interface DraftPoolTabProps {
   poolCards: Card[];
@@ -50,70 +47,41 @@ export function DraftPoolTab({
   player2,
 }: DraftPoolTabProps) {
   const { t } = useTranslation();
-  const inspectTimerRef = useRef<number | undefined>(undefined);
   const [highlightedCardId, setHighlightedCardId] = useState<string | null>(
-    null
+    null,
   );
   const [inspectedCardId, setInspectedCardId] = useState<string | null>(null);
   const [focusedPickNumber, setFocusedPickNumber] = useState<number | null>(
-    null
+    null,
   );
 
   const sortedPoolCards = useMemo(() => sortPoolCards(poolCards), [poolCards]);
 
-  const clearInspectTimer = useCallback(() => {
-    if (inspectTimerRef.current !== undefined) {
-      window.clearTimeout(inspectTimerRef.current);
-      inspectTimerRef.current = undefined;
-    }
+  const inspectImmediately = useCallback((cardId: string) => {
+    setHighlightedCardId(cardId);
+    setFocusedPickNumber(null);
+    setInspectedCardId(cardId);
   }, []);
 
-  useEffect(() => {
-    return () => {
-      clearInspectTimer();
-    };
-  }, [clearInspectTimer]);
+  const scrollThenInspect = useCallback((cardId: string, pickNumber: number) => {
+    setHighlightedCardId(cardId);
+    setFocusedPickNumber(pickNumber);
+    setInspectedCardId(cardId);
 
-  const inspectImmediately = useCallback(
-    (cardId: string) => {
-      clearInspectTimer();
-      setHighlightedCardId(cardId);
-      setFocusedPickNumber(null);
-      setInspectedCardId(cardId);
-    },
-    [clearInspectTimer]
-  );
-
-  const scrollThenInspect = useCallback(
-    (cardId: string, pickNumber: number) => {
-      clearInspectTimer();
-      setInspectedCardId(null);
-      setHighlightedCardId(cardId);
-      setFocusedPickNumber(pickNumber);
-
-      requestAnimationFrame(() => {
-        document
-          .getElementById(draftPoolCardElementId(cardId))
-          ?.scrollIntoView({
-            behavior: "smooth",
-            block: "center",
-            inline: "nearest",
-          });
+    requestAnimationFrame(() => {
+      document.getElementById(draftPoolCardElementId(cardId))?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+        inline: "nearest",
       });
-
-      inspectTimerRef.current = window.setTimeout(() => {
-        setInspectedCardId(cardId);
-      }, INSPECT_SCROLL_DELAY_MS);
-    },
-    [clearInspectTimer]
-  );
+    });
+  }, []);
 
   const closeInspector = useCallback(() => {
-    clearInspectTimer();
     setInspectedCardId(null);
     setHighlightedCardId(null);
     setFocusedPickNumber(null);
-  }, [clearInspectTimer]);
+  }, []);
 
   const inspectedCard = inspectedCardId
     ? sortedPoolCards.find((card) => card.id === inspectedCardId)
@@ -139,8 +107,8 @@ export function DraftPoolTab({
         onPickClick={scrollThenInspect}
       />
 
-      <div className="relative min-h-52 min-w-0 flex-1 overflow-visible rounded-xl border-2 border-gray-200 bg-gray-50 lg:overflow-hidden">
-        <div className="p-3 lg:h-full lg:overflow-y-auto lg:touch-scroll-y">
+      <div className="relative min-h-52 min-w-0 flex-1 overflow-hidden rounded-xl border-2 border-gray-200 bg-gray-50">
+        <div className="h-full overflow-y-auto p-3 touch-scroll-y">
           {sortedPoolCards.length === 0 ? (
             <p className="py-12 text-center text-sm text-gray-500">
               {t("draftPoolEmpty")}
@@ -160,18 +128,18 @@ export function DraftPoolTab({
             </div>
           )}
         </div>
-
-        {inspectedCard ? (
-          <DraftPoolInspector
-            card={inspectedCard}
-            picks={inspectorPicks}
-            player1Id={player1Id}
-            player1={player1}
-            player2={player2}
-            onClose={closeInspector}
-          />
-        ) : null}
       </div>
+
+      {inspectedCard ? (
+        <DraftPoolInspector
+          card={inspectedCard}
+          picks={inspectorPicks}
+          player1Id={player1Id}
+          player1={player1}
+          player2={player2}
+          onClose={closeInspector}
+        />
+      ) : null}
 
       <DraftPoolPlayerRail
         user={player2}
