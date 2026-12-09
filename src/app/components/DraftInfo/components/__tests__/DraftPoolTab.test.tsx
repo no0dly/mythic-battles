@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { DraftPoolTab } from "../DraftPoolTab/DraftPoolTab";
 import type { Card, DraftPick } from "@/types/database.types";
 import { CARD_TYPES } from "@/types/constants";
@@ -77,7 +77,7 @@ describe("DraftPoolTab", () => {
     expect(screen.getByText("Zeus-preview")).toBeTruthy();
   });
 
-  it("scrolls to the pool card then opens the inspector from a player name", async () => {
+  it("opens the modal and scrolls to the pool card from a player rail pick", () => {
     vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
       cb(0);
       return 0;
@@ -113,11 +113,8 @@ describe("DraftPoolTab", () => {
     fireEvent.click(railButton!);
 
     expect(scrollIntoView).toHaveBeenCalled();
-    expect(screen.queryByRole("dialog", { name: "Zeus" })).toBeNull();
-
-    await waitFor(() => {
-      expect(screen.getByRole("dialog", { name: "Zeus" })).toBeTruthy();
-    });
+    expect(screen.getByRole("dialog", { name: "Zeus" })).toBeTruthy();
     expect(screen.getByText("pickNumber")).toBeTruthy();
+    expect(screen.getByText("Zeus-preview")).toBeTruthy();
   });
 });

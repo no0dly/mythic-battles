@@ -1,5 +1,3 @@
-export const INSPECT_SCROLL_DELAY_MS = 450;
-
 export const PLAYER_ACCENTS = {
   blue: {
     rail: "border-blue-200 bg-blue-50/90",
