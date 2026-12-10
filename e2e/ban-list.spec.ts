@@ -60,6 +60,9 @@ test.describe("Ban list", () => {
     await expect(page.getByText("Ban list", { exact: true }).first()).toBeVisible({
       timeout: LOAD_TIMEOUT_MS,
     });
+    await page
+      .getByRole("button", { name: /Ban list, .*banned\. Expand or collapse/i })
+      .click();
     await expect(page.getByRole("tab", { name: "My ban list" })).toHaveAttribute(
       "data-state",
       "active"

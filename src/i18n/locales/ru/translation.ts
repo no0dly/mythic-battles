@@ -577,6 +577,8 @@ const translation = {
   originCollectionHint: "Дополнения берутся из вашей коллекции.",
   originCollectionHintLink: "Изменить коллекцию",
   banListTitle: "Бан-лист",
+  banListSectionSummary: "{{mode}} · Забанено: {{count}}",
+  banListToggleSection: "Бан-лист, {{mode}}, забанено {{count}}. Развернуть или свернуть",
   banModeMine: "Мой бан-лист",
   banModeCombined: "Общий",
   banModeNone: "Без банов",

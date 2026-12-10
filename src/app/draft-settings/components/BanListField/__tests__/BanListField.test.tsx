@@ -37,8 +37,13 @@ vi.mock("@/hooks", () => ({
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string, options?: Record<string, unknown>) =>
-      options?.name ? `${key}:${options.name}` : key,
+    t: (key: string, options?: Record<string, unknown>) => {
+      if (options?.name) return `${key}:${options.name}`;
+      if (options?.mode !== undefined) {
+        return `${key}:${options.mode}:${options.count}`;
+      }
+      return key;
+    },
   }),
 }));
 
@@ -78,6 +83,10 @@ const bannedLabels = () =>
       )
     : [];
 
+const expandBanList = () => {
+  fireEvent.click(screen.getByRole("button", { name: /banListToggleSection/ }));
+};
+
 const selectMode = (label: string) => fireEvent.mouseDown(screen.getByRole("tab", { name: label }));
 
 class ResizeObserverStub {
@@ -91,8 +100,20 @@ describe("BanListField", () => {
   afterAll(() => vi.unstubAllGlobals());
   afterEach(cleanup);
 
-  it("starts from the creator's saved list", () => {
+  it("is collapsed by default and shows mode plus banned count in the header", () => {
     render(<Harness />);
+
+    expect(screen.queryByRole("tab", { name: "banModeMine" })).toBeNull();
+    expect(
+      screen.getByRole("button", { name: /banListToggleSection:banModeMine:1/ })
+    ).toBeTruthy();
+    expect(screen.getByText("banListSectionSummary:banModeMine:1")).toBeTruthy();
+    expect(formValues().excluded_card_ids).toEqual(["medusa"]);
+  });
+
+  it("starts from the creator's saved list once expanded", () => {
+    render(<Harness />);
+    expandBanList();
 
     expect(bannedLabels()).toEqual(["Medusa"]);
     expect(formValues().excluded_card_ids).toEqual(["medusa"]);
@@ -100,6 +121,7 @@ describe("BanListField", () => {
 
   it("combines everyone's lists and names whose list each unit came from", () => {
     render(<Harness />);
+    expandBanList();
     selectMode("banModeCombined");
 
     expect(bannedLabels()).toEqual(["Medusa (Anya, Boris)", "Hydra (Boris)"]);
@@ -108,14 +130,27 @@ describe("BanListField", () => {
 
   it("is empty with no bans", () => {
     render(<Harness />);
+    expandBanList();
     selectMode("banModeNone");
 
     expect(bannedLabels()).toEqual([]);
     expect(screen.getByText("banListEmpty")).not.toBeNull();
   });
 
+  it("keeps form values when collapsed again after edits", () => {
+    render(<Harness />);
+    expandBanList();
+    selectMode("banModeCombined");
+    expandBanList();
+
+    expect(screen.queryByRole("tab", { name: "banModeCombined" })).toBeNull();
+    expect(formValues().ban_mode).toBe(BAN_MODE.COMBINED);
+    expect(formValues().excluded_card_ids).toEqual(["medusa", "hydra"]);
+  });
+
   it("keeps manual edits across re-renders and drops them when the mode changes", () => {
     render(<Harness />);
+    expandBanList();
 
     fireEvent.click(screen.getByRole("button", { name: "banListRemove:Medusa" }));
     fireEvent.click(screen.getByRole("button", { name: /Poseidon/ }));
