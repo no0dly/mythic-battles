@@ -63,7 +63,9 @@ export function RulebookDraftSequenceField({
                 </PopoverTrigger>
                 <PopoverContent
                   align="start"
-                  className="max-w-xs text-sm leading-relaxed"
+                  side="top"
+                  collisionPadding={16}
+                  className="z-50 max-w-[min(20rem,calc(100vw-2rem))] text-sm leading-relaxed"
                 >
                   {t("rulebookDraftSequenceTooltip")}
                 </PopoverContent>
