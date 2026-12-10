@@ -35,6 +35,10 @@ async function openDraftSettings(page: Page, lang: Lang) {
   await expect(page.getByTestId("ban-list-section")).toBeVisible({
     timeout: LOAD_TIMEOUT_MS,
   });
+  // Wait until the collapsed summary shows mode + count (not the loading placeholder).
+  await expect(
+    page.getByText(lang === "en" ? /Banned: \d+/ : /Забанено: \d+/)
+  ).toBeVisible({ timeout: LOAD_TIMEOUT_MS });
 }
 
 test.describe("collapse ban list on draft settings", () => {
