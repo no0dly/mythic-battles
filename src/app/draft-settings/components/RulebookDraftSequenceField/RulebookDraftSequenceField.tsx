@@ -13,10 +13,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import type { DraftSettingsFormValues } from "@/app/draft-settings/components/DraftSettings/constants";
 
 interface RulebookDraftSequenceFieldProps {
@@ -33,7 +33,7 @@ export function RulebookDraftSequenceField({
       control={control}
       name="rulebook_draft_sequence"
       render={({ field }) => (
-        <FormItem className="flex flex-row items-start gap-3 space-y-0 rounded-md border p-3">
+        <FormItem className="flex min-w-0 flex-row items-start gap-3 space-y-0 rounded-md border p-3">
           <FormControl>
             <Checkbox
               checked={field.value}
@@ -41,27 +41,33 @@ export function RulebookDraftSequenceField({
               id="rulebook-draft-sequence"
             />
           </FormControl>
-          <div className="space-y-1 leading-none">
+          <div className="min-w-0 flex-1 space-y-1 leading-none">
             <div className="flex items-center gap-1.5">
-              <FormLabel htmlFor="rulebook-draft-sequence" className="cursor-pointer">
+              <FormLabel
+                htmlFor="rulebook-draft-sequence"
+                className="cursor-pointer"
+              >
                 {t("rulebookDraftSequence")}
               </FormLabel>
-              <Tooltip>
-                <TooltipTrigger asChild>
+              <Popover>
+                <PopoverTrigger asChild>
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="size-6 text-muted-foreground hover:text-foreground"
+                    className="size-6 shrink-0 text-muted-foreground hover:text-foreground"
                     aria-label={t("rulebookDraftSequenceInfo")}
                   >
                     <CircleHelp className="size-4" />
                   </Button>
-                </TooltipTrigger>
-                <TooltipContent className="max-w-xs">
+                </PopoverTrigger>
+                <PopoverContent
+                  align="start"
+                  className="max-w-xs text-sm leading-relaxed"
+                >
                   {t("rulebookDraftSequenceTooltip")}
-                </TooltipContent>
-              </Tooltip>
+                </PopoverContent>
+              </Popover>
             </div>
             <FormMessage />
           </div>
