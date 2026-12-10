@@ -16,7 +16,9 @@ export default function PageLayout({ title, children }: Props) {
           {t(title)}
         </h2>
       )}
-      <div className="min-h-0 flex-1 overflow-y-auto touch-scroll-y">{children}</div>
+      <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto touch-scroll-y">
+        {children}
+      </div>
     </div>
   );
 }

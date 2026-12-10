@@ -314,9 +314,9 @@ export default function DraftSettings() {
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(handleSubmit)}
-          className="flex flex-col gap-4 flex-1"
+          className="flex min-w-0 flex-1 flex-col gap-4"
         >
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-10">
+          <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-10">
           <div className="flex min-w-0 flex-col gap-6" data-testid="draft-settings-players-column">
             <div className="max-w-[400px]">
               <GameModeField
@@ -421,7 +421,7 @@ export default function DraftSettings() {
             ) : null}
           </div>
           </div>
-          <div className="sticky bottom-0 z-10 mt-auto -mx-4 flex justify-end border-t bg-background px-4 py-4 sm:-mx-6 sm:px-6">
+          <div className="sticky bottom-0 z-10 mt-auto flex justify-end border-t bg-background py-4">
             <ShimmerButton
               type="submit"
               className="px-8 py-4 text-lg font-semibold"

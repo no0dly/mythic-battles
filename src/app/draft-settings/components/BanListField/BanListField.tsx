@@ -77,9 +77,13 @@ export function BanListField({ initialList, isLoading, isError }: BanListFieldPr
               }}
             >
               <FormControl>
-                <TabsList>
+                <TabsList className="grid h-auto w-full grid-cols-3 gap-1">
                   {BAN_MODE_VALUES.map((value) => (
-                    <TabsTrigger key={value} value={value}>
+                    <TabsTrigger
+                      key={value}
+                      value={value}
+                      className="min-w-0 whitespace-normal px-1.5 py-1.5 text-center text-xs leading-tight sm:px-2 sm:text-sm"
+                    >
                       {t(BAN_MODE_LABEL_KEYS[value])}
                     </TabsTrigger>
                   ))}
