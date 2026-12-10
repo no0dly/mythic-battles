@@ -143,7 +143,13 @@ export function DraftCardGrid({ cards, draft, user }: DraftCardGridProps) {
                     card,
                     picks,
                     cards,
-                    userRemainingPoints
+                    userRemainingPoints,
+                    {
+                      excludeFromFollowUp:
+                        typeof card.extra?.brings === "string"
+                          ? [card.extra.brings]
+                          : undefined,
+                    }
                   )
                 : { canPick: true as const };
               const armyRestrictions = canPickCard(

@@ -66,16 +66,24 @@ const hasAffordableNonDivinity = (
   availableCards: Pick<Card, "id" | "unit_type" | "cost">[],
   pickedIds: Set<string>,
   remainingAfterDivinity: number,
-  excludeCardId?: string
+  excludeCardIds: ReadonlySet<string>
 ): boolean =>
-  availableCards.some((card) => {
-    if (excludeCardId && card.id === excludeCardId) return false;
-    if (pickedIds.has(card.id) && card.unit_type !== ART_OF_WAR) {
+  availableCards.some((candidate) => {
+    if (excludeCardIds.has(candidate.id)) return false;
+    if (pickedIds.has(candidate.id) && candidate.unit_type !== ART_OF_WAR) {
       return false;
     }
-    if (isDivinity(card.unit_type)) return false;
-    return card.cost <= remainingAfterDivinity;
+    if (isDivinity(candidate.unit_type)) return false;
+    return candidate.cost <= remainingAfterDivinity;
   });
+
+export type RulebookOpeningPickOptions = {
+  /**
+   * Cards consumed with this divinity pick (e.g. bringsWith) that must not
+   * count as the later required non-divinity primary pick.
+   */
+  excludeFromFollowUp?: string[];
+};
 
 /**
  * Opening-phase restrictions when rulebook draft sequence is on.
@@ -85,7 +93,8 @@ export const canPickRulebookOpeningCard = (
   card: Pick<Card, "id" | "unit_type" | "cost">,
   picks: DraftPick[],
   availableCards: Pick<Card, "id" | "unit_type" | "cost">[],
-  remainingPoints: number
+  remainingPoints: number,
+  options?: RulebookOpeningPickOptions
 ): CardPickRestrictions => {
   const step = getRulebookOpeningStep(picks);
 
@@ -103,12 +112,16 @@ export const canPickRulebookOpeningCard = (
 
     if (step === RULEBOOK_OPENING_STEP.SECOND_DIVINITY) {
       const remainingAfter = remainingPoints - card.cost;
+      const excludeCardIds = new Set<string>([
+        card.id,
+        ...(options?.excludeFromFollowUp ?? []),
+      ]);
       if (
         !hasAffordableNonDivinity(
           availableCards,
           pickedCardIdSet(picks),
           remainingAfter,
-          card.id
+          excludeCardIds
         )
       ) {
         return { canPick: false, reason: "rulebookMustLeaveNonDivinityPick" };

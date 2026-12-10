@@ -25,13 +25,6 @@ import type { AppRouter } from "../root";
 import { DraftPoolConfig } from "@/types/draft-settings.types";
 import { computeNextTurn } from "@/utils/drafts/helpers";
 import { canPickRulebookOpeningCard } from "@/utils/drafts/rulebookDraftSequence";
-
-const RULEBOOK_PICK_REASON_TO_ERROR = {
-  rulebookMustPickDivinity: DRAFT_PICK_ERROR.RULEBOOK_MUST_PICK_DIVINITY,
-  rulebookMustPickNonDivinity: DRAFT_PICK_ERROR.RULEBOOK_MUST_PICK_NON_DIVINITY,
-  rulebookMustLeaveNonDivinityPick:
-    DRAFT_PICK_ERROR.RULEBOOK_MUST_LEAVE_NON_DIVINITY_PICK,
-} as const;
 import {
   getDraftMode,
   getModePlayerCount,
@@ -42,6 +35,13 @@ import { SOLO_PRACTICE_PLAYER_ID, GAME_MODE } from "@/types/constants";
 import { zGameMode, zPlayerTeams } from "../schemas";
 import { participantFilter, withLegacyColumnFallback } from "../participants";
 import { createDraftSeating, multiplayerSeatingColumns } from "./drafts/seating";
+
+const RULEBOOK_PICK_REASON_TO_ERROR = {
+  rulebookMustPickDivinity: DRAFT_PICK_ERROR.RULEBOOK_MUST_PICK_DIVINITY,
+  rulebookMustPickNonDivinity: DRAFT_PICK_ERROR.RULEBOOK_MUST_PICK_NON_DIVINITY,
+  rulebookMustLeaveNonDivinityPick:
+    DRAFT_PICK_ERROR.RULEBOOK_MUST_LEAVE_NON_DIVINITY_PICK,
+} as const;
 
 export const draftsRouter = router({
   // Generate draft pool (returns pool without creating draft record)
@@ -737,6 +737,12 @@ export const draftsRouter = router({
         const remainingForOpeningCheck = input.bringsWith
           ? remainingPoints - input.bringsWith.cost
           : remainingPoints;
+        const excludeFromFollowUp = [
+          ...(input.bringsWith ? [input.bringsWith.card_id] : []),
+          ...(typeof cardData.extra?.brings === "string"
+            ? [cardData.extra.brings]
+            : []),
+        ];
         const openingCheck = canPickRulebookOpeningCard(
           {
             id: input.card_id,
@@ -745,7 +751,8 @@ export const draftsRouter = router({
           } as Pick<Card, "id" | "unit_type" | "cost">,
           picks,
           poolCards as Pick<Card, "id" | "unit_type" | "cost">[],
-          remainingForOpeningCheck
+          remainingForOpeningCheck,
+          { excludeFromFollowUp }
         );
 
         if (!openingCheck.canPick && openingCheck.reason) {

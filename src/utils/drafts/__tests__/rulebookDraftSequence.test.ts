@@ -200,6 +200,24 @@ describe("canPickRulebookOpeningCard", () => {
     expect(result.reason).toBe("rulebookMustLeaveNonDivinityPick");
   });
 
+  it("does not treat bringsWith as the required follow-up non-divinity", () => {
+    const picks = [pick({ card_id: "g1", player_id: "lead", pick_number: 1 })];
+    const result = canPickRulebookOpeningCard(
+      titan,
+      picks,
+      [titan, hero],
+      18,
+      { excludeFromFollowUp: [hero.id] }
+    );
+    expect(result.canPick).toBe(false);
+    expect(result.reason).toBe("rulebookMustLeaveNonDivinityPick");
+    expect(
+      canPickRulebookOpeningCard(titan, picks, [titan, hero, cheapHero], 18, {
+        excludeFromFollowUp: [hero.id],
+      }).canPick
+    ).toBe(true);
+  });
+
   it("requires a non-divinity for the third opening pick", () => {
     const picks = [
       pick({ card_id: "g1", player_id: "lead", pick_number: 1 }),
