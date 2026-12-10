@@ -10,6 +10,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Tooltip,
@@ -47,13 +48,15 @@ export function RulebookDraftSequenceField({
               </FormLabel>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <button
+                  <Button
                     type="button"
-                    className="text-muted-foreground hover:text-foreground"
+                    variant="ghost"
+                    size="icon"
+                    className="size-6 text-muted-foreground hover:text-foreground"
                     aria-label={t("rulebookDraftSequenceInfo")}
                   >
                     <CircleHelp className="size-4" />
-                  </button>
+                  </Button>
                 </TooltipTrigger>
                 <TooltipContent className="max-w-xs">
                   {t("rulebookDraftSequenceTooltip")}

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { BAN_MODE, DRAFT_POOL_ERROR, GAME_MODE } from "@/types/constants";
-import { getDraftCreationErrorMessage, getDraftSettingsSchema } from "../constants";
+import {
+  getDraftCreationErrorMessage,
+  getDraftSettingsSchema,
+  rulebookDraftSequenceForMode,
+} from "../constants";
 
 const t = (key: string) => `t:${key}`;
 
@@ -51,5 +55,11 @@ describe("getDraftSettingsSchema rulebook_draft_sequence", () => {
       rulebook_draft_sequence: false,
     });
     expect(parsed.rulebook_draft_sequence).toBe(false);
+  });
+
+  it("clears the flag when leaving 1v1", () => {
+    expect(rulebookDraftSequenceForMode(GAME_MODE.ONE_VS_ONE, true)).toBe(true);
+    expect(rulebookDraftSequenceForMode(GAME_MODE.FFA3, true)).toBe(false);
+    expect(rulebookDraftSequenceForMode(GAME_MODE.TEAM_2V2, true)).toBe(false);
   });
 });

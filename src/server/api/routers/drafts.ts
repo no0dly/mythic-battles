@@ -734,6 +734,9 @@ export const draftsRouter = router({
           });
         }
 
+        const remainingForOpeningCheck = input.bringsWith
+          ? remainingPoints - input.bringsWith.cost
+          : remainingPoints;
         const openingCheck = canPickRulebookOpeningCard(
           {
             id: input.card_id,
@@ -742,7 +745,7 @@ export const draftsRouter = router({
           } as Pick<Card, "id" | "unit_type" | "cost">,
           picks,
           poolCards as Pick<Card, "id" | "unit_type" | "cost">[],
-          remainingPoints
+          remainingForOpeningCheck
         );
 
         if (!openingCheck.canPick && openingCheck.reason) {

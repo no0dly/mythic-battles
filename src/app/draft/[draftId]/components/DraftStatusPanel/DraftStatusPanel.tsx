@@ -15,6 +15,7 @@ import {
 } from "@/utils/drafts/rulebookDraftSequence";
 import { useUserProfile } from "@/hooks/useUserProfile";
 import { isPracticeDraft } from "@/utils/drafts/helpers";
+import { Badge } from "@/components/ui/badge";
 
 interface DraftStatusPanelProps {
   draft: DraftWithRelations;
@@ -152,9 +153,9 @@ export function DraftStatusPanel({ draft, cards }: DraftStatusPanelProps) {
         </p>
         {rulebookEnabled ? (
           <div className="flex flex-col gap-1 pt-1" data-testid="rulebook-draft-sequence-status">
-            <span className="inline-flex w-fit items-center rounded-md border bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground">
+            <Badge variant="secondary" className="w-fit">
               {t("rulebookDraftSequenceBadge")}
-            </span>
+            </Badge>
             {openingHintKey ? (
               <p className="text-sm text-muted-foreground">{t(openingHintKey)}</p>
             ) : null}

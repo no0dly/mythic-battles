@@ -58,6 +58,12 @@ export const isPracticeSelection = (values: Pick<DraftSettingsFormValues, "mode"
     ? isPracticePlayerId(values.opponentId)
     : isPracticePlayerId(values.opponentIds[0] ?? "");
 
+/** Clears the 1v1-only flag when leaving that mode (form + create payload). */
+export const rulebookDraftSequenceForMode = (
+  mode: GameMode,
+  enabled: boolean
+): boolean => mode === GAME_MODE.ONE_VS_ONE && enabled;
+
 export const getDraftSettingsSchema = (t: (key: string) => string) =>
   z
     .object({

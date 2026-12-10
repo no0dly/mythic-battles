@@ -20,6 +20,7 @@ import {
   isPracticeSelection,
   getTeammateFromSlots,
   getDraftCreationErrorMessage,
+  rulebookDraftSequenceForMode,
 } from "./constants";
 import Loader from "@/components/Loader";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -156,9 +157,10 @@ export default function DraftSettings() {
     form.setValue("opponentIds", slots);
     form.setValue("user_allowed_points", GAME_MODE_DEFAULT_SETTINGS[mode].user_allowed_points);
     form.setValue("draft_size", GAME_MODE_DEFAULT_SETTINGS[mode].draft_size);
-    if (mode !== GAME_MODE.ONE_VS_ONE) {
-      form.setValue("rulebook_draft_sequence", false);
-    }
+    form.setValue(
+      "rulebook_draft_sequence",
+      rulebookDraftSequenceForMode(mode, form.getValues("rulebook_draft_sequence"))
+    );
     form.clearErrors();
   };
 
@@ -279,8 +281,10 @@ export default function DraftSettings() {
     const { mode, opponentId, opponentIds, ...settings } = values;
     const draftSettings = {
       ...settings,
-      rulebook_draft_sequence:
-        mode === GAME_MODE.ONE_VS_ONE && settings.rulebook_draft_sequence,
+      rulebook_draft_sequence: rulebookDraftSequenceForMode(
+        mode,
+        settings.rulebook_draft_sequence
+      ),
     };
 
     if (sessionId) {
