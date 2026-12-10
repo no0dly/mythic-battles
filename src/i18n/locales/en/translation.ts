@@ -566,6 +566,8 @@ const translation = {
   originCollectionHint: "Expansions come from your collection.",
   originCollectionHintLink: "Edit collection",
   banListTitle: "Ban list",
+  banListSectionSummary: "{{mode}} · Banned: {{count}}",
+  banListToggleSection: "Ban list, {{mode}}, {{count}} banned. Expand or collapse",
   banModeMine: "My ban list",
   banModeCombined: "Combined",
   banModeNone: "No bans",
