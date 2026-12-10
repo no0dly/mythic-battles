@@ -371,4 +371,237 @@ describe("draftsRouter.pickCard", () => {
       }),
     ).rejects.toMatchObject({ code: "BAD_REQUEST", message: DRAFT_PICK_ERROR.BROUGHT_UNIT_BANNED });
   });
+
+  it("rejects a non-divinity on the rulebook opening lead pick", async () => {
+    const HERO_ID = "40000000-0000-0000-0000-000000000010";
+    const GOD_ID = "40000000-0000-0000-0000-000000000011";
+    const cardsSelect = vi.fn(() => ({
+      eq: vi.fn(() => ({
+        single: vi.fn(() => ({
+          data: { cost: 4, unit_type: CARD_TYPES.HERO, extra: null },
+          error: null,
+        })),
+      })),
+      in: vi.fn(() => ({
+        data: [
+          { id: HERO_ID, unit_type: CARD_TYPES.HERO, cost: 4 },
+          { id: GOD_ID, unit_type: CARD_TYPES.GOD, cost: 6 },
+        ],
+        error: null,
+      })),
+    }));
+
+    const from = vi.fn((table: string) => {
+      switch (table) {
+        case "drafts":
+          return createSelectChain({
+            data: createDraftRecord({ draft_pool: [HERO_ID, GOD_ID] }),
+            error: null,
+          });
+        case "cards":
+          return { select: cardsSelect };
+        case "games":
+          return createSelectChain({
+            data: {
+              draft_settings: {
+                user_allowed_points: 18,
+                rulebook_draft_sequence: true,
+              },
+            },
+            error: null,
+          });
+        default:
+          throw new Error(`Unexpected table: ${table}`);
+      }
+    });
+    const caller = draftsRouter.createCaller({
+      supabase: { from },
+      session: { user: { id: TEST_USER_ID } },
+    } as any);
+
+    await expect(
+      caller.pickCard({
+        draft_id: TEST_DRAFT_ID,
+        card_id: HERO_ID,
+      }),
+    ).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+      message: DRAFT_PICK_ERROR.RULEBOOK_MUST_PICK_DIVINITY,
+    });
+  });
+
+  it("rejects a second divinity when bringsWith is the only leftover unit", async () => {
+    const LEAD_GOD = "40000000-0000-0000-0000-000000000030";
+    const SECOND_GOD = "40000000-0000-0000-0000-000000000031";
+    const ONLY_HERO = "40000000-0000-0000-0000-000000000032";
+
+    const cardsSelect = vi.fn(() => ({
+      eq: vi.fn(() => ({
+        single: vi.fn(() => ({
+          data: {
+            cost: 6,
+            unit_type: CARD_TYPES.GOD,
+            extra: { bringsWith: { id: ONLY_HERO, cost: 1 } },
+          },
+          error: null,
+        })),
+      })),
+      in: vi.fn(() => ({
+        data: [
+          { id: LEAD_GOD, unit_type: CARD_TYPES.GOD, cost: 6 },
+          { id: SECOND_GOD, unit_type: CARD_TYPES.GOD, cost: 6 },
+          { id: ONLY_HERO, unit_type: CARD_TYPES.HERO, cost: 1 },
+        ],
+        error: null,
+      })),
+    }));
+
+    const from = vi.fn((table: string) => {
+      switch (table) {
+        case "drafts":
+          return createSelectChain({
+            data: createDraftRecord({
+              draft_pool: [LEAD_GOD, SECOND_GOD, ONLY_HERO],
+              current_turn_user_id: OTHER_USER_ID,
+              draft_history: {
+                picks: [
+                  {
+                    card_id: LEAD_GOD,
+                    player_id: TEST_USER_ID,
+                    pick_number: 1,
+                    timestamp: "2024-01-01T00:00:00.000Z",
+                  },
+                ],
+              },
+            }),
+            error: null,
+          });
+        case "cards":
+          return { select: cardsSelect };
+        case "games":
+          return createSelectChain({
+            data: {
+              draft_settings: {
+                user_allowed_points: 18,
+                rulebook_draft_sequence: true,
+              },
+            },
+            error: null,
+          });
+        default:
+          throw new Error(`Unexpected table: ${table}`);
+      }
+    });
+
+    const caller = draftsRouter.createCaller({
+      supabase: { from },
+      session: { user: { id: OTHER_USER_ID } },
+    } as any);
+
+    await expect(
+      caller.pickCard({
+        draft_id: TEST_DRAFT_ID,
+        card_id: SECOND_GOD,
+        bringsWith: { card_id: ONLY_HERO, cost: 1 },
+      }),
+    ).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+      message: DRAFT_PICK_ERROR.RULEBOOK_MUST_LEAVE_NON_DIVINITY_PICK,
+    });
+  });
+
+  it("keeps the second player after their rulebook opening divinity", async () => {
+    const LEAD_GOD = "40000000-0000-0000-0000-000000000020";
+    const SECOND_GOD = "40000000-0000-0000-0000-000000000021";
+    const HERO_ID = "40000000-0000-0000-0000-000000000022";
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- capture mock update payload
+    let updatePayload: any = null;
+
+    const cardsSelect = vi.fn(() => ({
+      eq: vi.fn(() => ({
+        single: vi.fn(() => ({
+          data: { cost: 6, unit_type: CARD_TYPES.GOD, extra: null },
+          error: null,
+        })),
+      })),
+      in: vi.fn(() => ({
+        data: [
+          { id: LEAD_GOD, unit_type: CARD_TYPES.GOD, cost: 6 },
+          { id: SECOND_GOD, unit_type: CARD_TYPES.GOD, cost: 6 },
+          { id: HERO_ID, unit_type: CARD_TYPES.HERO, cost: 4 },
+        ],
+        error: null,
+      })),
+    }));
+
+    const from = vi.fn((table: string) => {
+      switch (table) {
+        case "drafts":
+          return {
+            select: vi.fn(() => ({
+              eq: vi.fn(() => ({
+                single: vi.fn(() => ({
+                  data: createDraftRecord({
+                    draft_pool: [LEAD_GOD, SECOND_GOD, HERO_ID],
+                    current_turn_user_id: OTHER_USER_ID,
+                    draft_history: {
+                      picks: [
+                        {
+                          card_id: LEAD_GOD,
+                          player_id: TEST_USER_ID,
+                          pick_number: 1,
+                          timestamp: "2024-01-01T00:00:00.000Z",
+                        },
+                      ],
+                    },
+                  }),
+                  error: null,
+                })),
+              })),
+            })),
+            update: vi.fn((payload: { current_turn_user_id?: string }) => {
+              updatePayload = payload;
+              return {
+                eq: vi.fn(() => ({
+                  select: vi.fn(() => ({
+                    single: vi.fn(() => ({
+                      data: createDraftRecord({
+                        current_turn_user_id: OTHER_USER_ID,
+                      }),
+                      error: null,
+                    })),
+                  })),
+                })),
+              };
+            }),
+          };
+        case "cards":
+          return { select: cardsSelect };
+        case "games":
+          return createSelectChain({
+            data: {
+              draft_settings: {
+                user_allowed_points: 18,
+                rulebook_draft_sequence: true,
+              },
+            },
+            error: null,
+          });
+        default:
+          throw new Error(`Unexpected table: ${table}`);
+      }
+    });
+
+    const caller = draftsRouter.createCaller({
+      supabase: { from },
+      session: { user: { id: OTHER_USER_ID } },
+    } as any);
+
+    await caller.pickCard({
+      draft_id: TEST_DRAFT_ID,
+      card_id: SECOND_GOD,
+    });
+
+    expect(updatePayload?.current_turn_user_id).toBe(OTHER_USER_ID);
+  });
 });

@@ -24,6 +24,7 @@ import {
 import type { AppRouter } from "../root";
 import { DraftPoolConfig } from "@/types/draft-settings.types";
 import { computeNextTurn } from "@/utils/drafts/helpers";
+import { canPickRulebookOpeningCard } from "@/utils/drafts/rulebookDraftSequence";
 import {
   getDraftMode,
   getModePlayerCount,
@@ -34,6 +35,13 @@ import { SOLO_PRACTICE_PLAYER_ID, GAME_MODE } from "@/types/constants";
 import { zGameMode, zPlayerTeams } from "../schemas";
 import { participantFilter, withLegacyColumnFallback } from "../participants";
 import { createDraftSeating, multiplayerSeatingColumns } from "./drafts/seating";
+
+const RULEBOOK_PICK_REASON_TO_ERROR = {
+  rulebookMustPickDivinity: DRAFT_PICK_ERROR.RULEBOOK_MUST_PICK_DIVINITY,
+  rulebookMustPickNonDivinity: DRAFT_PICK_ERROR.RULEBOOK_MUST_PICK_NON_DIVINITY,
+  rulebookMustLeaveNonDivinityPick:
+    DRAFT_PICK_ERROR.RULEBOOK_MUST_LEAVE_NON_DIVINITY_PICK,
+} as const;
 
 export const draftsRouter = router({
   // Generate draft pool (returns pool without creating draft record)
@@ -689,6 +697,9 @@ export const draftsRouter = router({
         spentPoints += (pickedCards as { cost: number }[] || []).reduce((sum, c) => sum + c.cost, 0);
       }
       const remainingPoints = playerAllowedPoints - spentPoints;
+      const rulebookDraftSequence =
+        getDraftMode(draftData) === GAME_MODE.ONE_VS_ONE &&
+        !!draftSettings.rulebook_draft_sequence;
 
       // Verify user has enough points
       if (cardData.cost > remainingPoints) {
@@ -705,6 +716,53 @@ export const draftsRouter = router({
           throw new TRPCError({
             code: "BAD_REQUEST",
             message: "Card has already been picked",
+          });
+        }
+      }
+
+      if (rulebookDraftSequence) {
+        const { data: poolCards, error: poolCardsError } = await ctx.supabase
+          .from("cards")
+          .select("id, unit_type, cost")
+          .in("id", draftData.draft_pool);
+
+        if (poolCardsError || !poolCards) {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Failed to fetch draft pool cards for rulebook validation",
+            cause: poolCardsError,
+          });
+        }
+
+        const remainingForOpeningCheck = input.bringsWith
+          ? remainingPoints - input.bringsWith.cost
+          : remainingPoints;
+        const excludeFromFollowUp = [
+          ...(input.bringsWith ? [input.bringsWith.card_id] : []),
+          ...(typeof cardData.extra?.brings === "string"
+            ? [cardData.extra.brings]
+            : []),
+        ];
+        const openingCheck = canPickRulebookOpeningCard(
+          {
+            id: input.card_id,
+            unit_type: cardData.unit_type,
+            cost: cardData.cost,
+          } as Pick<Card, "id" | "unit_type" | "cost">,
+          picks,
+          poolCards as Pick<Card, "id" | "unit_type" | "cost">[],
+          remainingForOpeningCheck,
+          { excludeFromFollowUp }
+        );
+
+        if (!openingCheck.canPick && openingCheck.reason) {
+          const message =
+            RULEBOOK_PICK_REASON_TO_ERROR[
+              openingCheck.reason as keyof typeof RULEBOOK_PICK_REASON_TO_ERROR
+            ] ?? openingCheck.reason;
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message,
           });
         }
       }
@@ -798,7 +856,8 @@ export const draftsRouter = router({
         draftData,
         updatedPicks,
         playerAllowedPoints,
-        cardCostById
+        cardCostById,
+        { rulebookDraftSequence }
       );
       const isMultiplayer = isMultiplayerMode(getDraftMode(draftData));
 

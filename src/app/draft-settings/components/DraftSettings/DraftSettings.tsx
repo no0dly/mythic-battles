@@ -20,6 +20,7 @@ import {
   isPracticeSelection,
   getTeammateFromSlots,
   getDraftCreationErrorMessage,
+  rulebookDraftSequenceForMode,
 } from "./constants";
 import Loader from "@/components/Loader";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -45,6 +46,7 @@ import {
 import { GameModeField } from "@/app/draft-settings/components/GameModeField";
 import { MultiplayerOpponentsField } from "@/app/draft-settings/components/MultiplayerOpponentsField";
 import { BanListField, useDraftBanList } from "@/app/draft-settings/components/BanListField";
+import { RulebookDraftSequenceField } from "@/app/draft-settings/components/RulebookDraftSequenceField";
 
 export default function DraftSettings() {
   const { t } = useTranslation();
@@ -70,6 +72,7 @@ export default function DraftSettings() {
       troop_attachment_amount: DEFAULT_DRAFT_SETTINGS.troop_attachment_amount,
       ban_mode: BAN_MODE.MINE,
       excluded_card_ids: [],
+      rulebook_draft_sequence: false,
     },
   });
 
@@ -154,6 +157,10 @@ export default function DraftSettings() {
     form.setValue("opponentIds", slots);
     form.setValue("user_allowed_points", GAME_MODE_DEFAULT_SETTINGS[mode].user_allowed_points);
     form.setValue("draft_size", GAME_MODE_DEFAULT_SETTINGS[mode].draft_size);
+    form.setValue(
+      "rulebook_draft_sequence",
+      rulebookDraftSequenceForMode(mode, form.getValues("rulebook_draft_sequence"))
+    );
     form.clearErrors();
   };
 
@@ -272,23 +279,30 @@ export default function DraftSettings() {
 
   const handleSubmit = (values: DraftSettingsFormValues) => {
     const { mode, opponentId, opponentIds, ...settings } = values;
+    const draftSettings = {
+      ...settings,
+      rulebook_draft_sequence: rulebookDraftSequenceForMode(
+        mode,
+        settings.rulebook_draft_sequence
+      ),
+    };
 
     if (sessionId) {
       createGameWithDraft({
-        ...settings,
+        ...draftSettings,
         sessionId,
       });
       return;
     }
 
     if (mode === GAME_MODE.ONE_VS_ONE) {
-      createSessionWithDraft({ ...settings, mode, opponentId });
+      createSessionWithDraft({ ...draftSettings, mode, opponentId });
       return;
     }
 
     const isPractice = isPracticeSelection(values);
     createSessionWithDraft({
-      ...settings,
+      ...draftSettings,
       mode,
       opponentIds: isPractice ? [SOLO_PRACTICE_PLAYER_ID] : opponentIds,
       teammateId: isPractice ? undefined : getTeammateFromSlots(mode, opponentIds),
@@ -400,6 +414,11 @@ export default function DraftSettings() {
                 isError={banList.isError}
               />
             </div>
+            {selectedMode === GAME_MODE.ONE_VS_ONE ? (
+              <div className="max-w-[400px]">
+                <RulebookDraftSequenceField control={form.control} />
+              </div>
+            ) : null}
           </div>
           </div>
           <div className="sticky bottom-0 z-10 mt-auto -mx-4 flex justify-end border-t bg-background px-4 py-4 sm:-mx-6 sm:px-6">

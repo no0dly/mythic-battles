@@ -24,6 +24,8 @@ export interface OptimisticDraftUpdateInput {
   /** When set with cardCostById, next turn matches server pickCard logic */
   playerAllowedPoints?: number
   cardCostById?: Map<string, number>
+  /** 1v1 rulebook opening: hold second player's turn after their divinity */
+  rulebookDraftSequence?: boolean
 }
 
 export interface OptimisticDraftUpdateResult {

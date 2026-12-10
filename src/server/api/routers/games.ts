@@ -5,7 +5,7 @@ import type { Game, Draft, Session, CardOrigin } from "@/types/database.types";
 import { zUuid } from "../schemas";
 import type { GameWithDraft, GameWithUserJoin } from "./games/types";
 import { parseDraftHistory } from "@/utils/drafts";
-import { SOLO_PRACTICE_PLAYER_ID, GAME_STATUS, SESSION_STATUS, DEFAULT_DRAFT_SETTINGS, CARD_ORIGIN, ALL_VALUE, BAN_MODE } from "@/types/constants";
+import { SOLO_PRACTICE_PLAYER_ID, GAME_STATUS, SESSION_STATUS, DEFAULT_DRAFT_SETTINGS, CARD_ORIGIN, ALL_VALUE, BAN_MODE, GAME_MODE } from "@/types/constants";
 import type { AppRouter } from "../root";
 import { zBanMode, zExcludedCardIds, zTeam } from "../schemas";
 import {
@@ -398,11 +398,24 @@ export const gamesRouter = router({
           .default(DEFAULT_DRAFT_SETTINGS.maps),
         excluded_card_ids: zExcludedCardIds.default([]),
         ban_mode: zBanMode.default(BAN_MODE.NONE),
+        rulebook_draft_sequence: z.boolean().default(false),
       })
     )
     .mutation(async ({ ctx, input }) => {
       const userId = ctx.session.user.id;
-      const { sessionId, user_allowed_points, draft_size, gods_amount, titans_amount, troop_attachment_amount, origins, maps, excluded_card_ids, ban_mode } = input;
+      const {
+        sessionId,
+        user_allowed_points,
+        draft_size,
+        gods_amount,
+        titans_amount,
+        troop_attachment_amount,
+        origins,
+        maps,
+        excluded_card_ids,
+        ban_mode,
+        rulebook_draft_sequence,
+      } = input;
 
       // Track created records for cleanup on error
       let createdGame: Game | null = null;
@@ -476,6 +489,9 @@ export const gamesRouter = router({
               maps,
               excluded_card_ids,
               ban_mode,
+              rulebook_draft_sequence:
+                getDraftMode(sessionData) === GAME_MODE.ONE_VS_ONE &&
+                rulebook_draft_sequence,
             },
           } as never)
           .select()

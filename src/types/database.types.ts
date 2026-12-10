@@ -167,6 +167,8 @@ export type DraftSettings = {
   /** Missing in games created before ban lists, which means no bans. */
   excluded_card_ids?: string[]
   ban_mode?: BanMode
+  /** 1v1 only. Missing/false = normal alternating picks. */
+  rulebook_draft_sequence?: boolean
 }
 
 export type WinCondition = ValueOf<typeof WIN_CONDITION>;

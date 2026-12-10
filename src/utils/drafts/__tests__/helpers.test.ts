@@ -220,6 +220,75 @@ describe("computeNextTurnUserId", () => {
     );
     expect(next).toBe("player-1");
   });
+
+  it("holds the second player after rulebook opening divinity", () => {
+    const next = computeNextTurnUserId(
+      makeDraft({ current_turn_user_id: "player-2" }),
+      [
+        {
+          card_id: "lead-god",
+          player_id: "player-1",
+          pick_number: 1,
+          timestamp: "2024-01-01T00:00:00Z",
+        },
+        {
+          card_id: "second-god",
+          player_id: "player-2",
+          pick_number: 2,
+          timestamp: "2024-01-01T00:00:01Z",
+        },
+        {
+          card_id: "brought",
+          player_id: "player-2",
+          pick_number: 3,
+          timestamp: "2024-01-01T00:00:01Z",
+          cost_override: 1,
+        },
+      ],
+      18,
+      new Map([
+        ["lead-god", 6],
+        ["second-god", 6],
+        ["brought", 1],
+      ]),
+      { rulebookDraftSequence: true }
+    );
+    expect(next).toBe("player-2");
+  });
+
+  it("returns to the lead after rulebook second non-divinity", () => {
+    const next = computeNextTurnUserId(
+      makeDraft({ current_turn_user_id: "player-2" }),
+      [
+        {
+          card_id: "lead-god",
+          player_id: "player-1",
+          pick_number: 1,
+          timestamp: "2024-01-01T00:00:00Z",
+        },
+        {
+          card_id: "second-god",
+          player_id: "player-2",
+          pick_number: 2,
+          timestamp: "2024-01-01T00:00:01Z",
+        },
+        {
+          card_id: "second-hero",
+          player_id: "player-2",
+          pick_number: 3,
+          timestamp: "2024-01-01T00:00:02Z",
+        },
+      ],
+      18,
+      new Map([
+        ["lead-god", 6],
+        ["second-god", 6],
+        ["second-hero", 4],
+      ]),
+      { rulebookDraftSequence: true }
+    );
+    expect(next).toBe("player-1");
+  });
 });
 
 describe("getPlayerCards", () => {

@@ -164,6 +164,17 @@ const translation = {
   godsAmount: "Gods Amount",
   titansAmount: "Titans Amount",
   troopAttachmentAmount: "Troop Attachments Amount",
+  rulebookDraftSequence: "Rulebook draft sequence",
+  rulebookDraftSequenceInfo: "About rulebook draft sequence",
+  rulebookDraftSequenceTooltip:
+    "Lead picks a divinity first. The second player then picks a divinity and one more non-divinity unit. After that, picks alternate one by one.",
+  rulebookDraftSequenceBadge: "Rulebook sequence",
+  rulebookOpeningPickDivinity: "Opening: pick a divinity",
+  rulebookOpeningPickNonDivinity: "Opening: pick a non-divinity",
+  rulebookMustPickDivinity: "Rulebook sequence requires a divinity",
+  rulebookMustPickNonDivinity: "Rulebook sequence requires a non-divinity",
+  rulebookMustLeaveNonDivinityPick:
+    "This divinity leaves no affordable non-divinity for the next pick",
   generateDraft: "Generate Draft",
   cardType: {
     hero: "Hero",

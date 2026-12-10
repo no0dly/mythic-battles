@@ -13,6 +13,9 @@ import { DRAFT_STATE } from './constants'
 import { OptimisticDraftUpdateInput, OptimisticDraftUpdateResult } from './interfaces'
 import { type CardIdMap } from '@/utils/cards/createCardIdMap'
 import { SOLO_PRACTICE_PLAYER_ID } from '@/types/constants'
+export type TurnComputationOptions = {
+  rulebookDraftSequence?: boolean
+}
 
 export const getOpponentPlayerId = (draft: {
   player1_id: string
@@ -262,13 +265,31 @@ export const getDraftState = (
 
 /**
  * Matches server pickCard turn logic: alternate unless opponent has spent all allowed points.
+ * With rulebook draft sequence, keep the second player after their opening divinity
+ * until their required non-divinity primary pick is recorded.
  */
 export const computeNextTurnUserId = (
   draft: Pick<Draft, 'player1_id' | 'player2_id' | 'current_turn_user_id'>,
   picks: DraftPick[],
   playerAllowedPoints: number,
-  cardCostById: Map<string, number>
+  cardCostById: Map<string, number>,
+  options?: TurnComputationOptions
 ): string => {
+  if (options?.rulebookDraftSequence) {
+    // Inline the hold check to avoid importing rulebookDraftSequence into this
+    // module graph (barrel + helpers cycles flake Vitest ESM init).
+    const primaryCount = picks.filter(
+      (pick) => !pick.auto && pick.cost_override === undefined
+    ).length
+    if (primaryCount === 2) {
+      const firstPrimary = picks.find(
+        (pick) => !pick.auto && pick.cost_override === undefined
+      )
+      const leadId = firstPrimary?.player_id ?? draft.current_turn_user_id
+      return leadId === draft.player1_id ? draft.player2_id : draft.player1_id
+    }
+  }
+
   const pickingPlayerId = draft.current_turn_user_id
   const opponentId = getOpponentPlayerId(draft)
   const opponentSpent = sumPlayerSpentPoints(picks, opponentId, cardCostById)
@@ -287,13 +308,20 @@ export const computeNextTurn = (
   draft: TurnDraft,
   picks: DraftPick[],
   playerAllowedPoints: number,
-  cardCostById: Map<string, number>
+  cardCostById: Map<string, number>,
+  options?: TurnComputationOptions
 ): { userId: string; turnIndex: number } => {
   const turnIndex = draft.turn_index ?? 0
 
   if (!isMultiplayerMode(getDraftMode(draft)) || !draft.turn_order?.length) {
     return {
-      userId: computeNextTurnUserId(draft, picks, playerAllowedPoints, cardCostById),
+      userId: computeNextTurnUserId(
+        draft,
+        picks,
+        playerAllowedPoints,
+        cardCostById,
+        options
+      ),
       turnIndex,
     }
   }
@@ -317,6 +345,7 @@ export const createOptimisticDraftUpdate = ({
   timestamp = new Date().toISOString(),
   playerAllowedPoints,
   cardCostById,
+  rulebookDraftSequence,
 }: OptimisticDraftUpdateInput): OptimisticDraftUpdateResult => {
   const draftHistory = parseDraftHistory(draft.draft_history)
   const picks = draftHistory?.picks || []
@@ -357,7 +386,13 @@ export const createOptimisticDraftUpdate = ({
   }
 
   if (playerAllowedPoints !== undefined && cardCostById) {
-    const nextTurn = computeNextTurn(draft, updatedPicks, playerAllowedPoints, cardCostById)
+    const nextTurn = computeNextTurn(
+      draft,
+      updatedPicks,
+      playerAllowedPoints,
+      cardCostById,
+      { rulebookDraftSequence }
+    )
     return {
       draft_history: updatedHistory,
       current_turn_user_id: nextTurn.userId,

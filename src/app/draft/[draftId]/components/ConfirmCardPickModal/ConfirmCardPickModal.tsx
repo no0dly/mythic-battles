@@ -126,6 +126,7 @@ export default function ConfirmCardPickModal({
               gameSettings?.user_allowed_points ??
               DEFAULT_DRAFT_SETTINGS.user_allowed_points,
             cardCostById,
+            rulebookDraftSequence: !!gameSettings?.rulebook_draft_sequence,
           });
 
           utils.drafts.getById.setData(
