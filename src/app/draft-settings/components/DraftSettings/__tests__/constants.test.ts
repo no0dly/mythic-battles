@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DRAFT_POOL_ERROR } from "@/types/constants";
-import { getDraftCreationErrorMessage } from "../constants";
+import { BAN_MODE, DRAFT_POOL_ERROR, GAME_MODE } from "@/types/constants";
+import { getDraftCreationErrorMessage, getDraftSettingsSchema } from "../constants";
 
 const t = (key: string) => `t:${key}`;
 
@@ -15,5 +15,41 @@ describe("getDraftCreationErrorMessage", () => {
     expect(getDraftCreationErrorMessage(t, "errorCreatingGame", "Session not found")).toBe(
       "t:errorCreatingGame: Session not found"
     );
+  });
+});
+
+describe("getDraftSettingsSchema rulebook_draft_sequence", () => {
+  const base = {
+    opponentId: "friend-1",
+    opponentIds: [],
+    user_allowed_points: 18,
+    draft_size: 40,
+    gods_amount: 4,
+    titans_amount: 2,
+    troop_attachment_amount: 4,
+    origins: ["all" as const],
+    maps: ["all"],
+    ban_mode: BAN_MODE.NONE,
+    excluded_card_ids: [],
+    rulebook_draft_sequence: true,
+  };
+
+  it("accepts the flag for 1v1", () => {
+    const parsed = getDraftSettingsSchema(t).parse({
+      ...base,
+      mode: GAME_MODE.ONE_VS_ONE,
+    });
+    expect(parsed.rulebook_draft_sequence).toBe(true);
+  });
+
+  it("still parses the flag when mode is multiplayer (UI clears it on switch)", () => {
+    const parsed = getDraftSettingsSchema(t).parse({
+      ...base,
+      mode: GAME_MODE.FFA3,
+      opponentId: "",
+      opponentIds: ["a", "b"],
+      rulebook_draft_sequence: false,
+    });
+    expect(parsed.rulebook_draft_sequence).toBe(false);
   });
 });

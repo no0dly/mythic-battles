@@ -9,6 +9,10 @@ import { DraftActionButtons, DraftStatusPanelSkeleton } from "./components";
 import { MapSection } from "../MapSection/MapSection";
 import { api } from "@/trpc/client";
 import { canStartGame } from "@/utils/drafts";
+import {
+  getRulebookOpeningStep,
+  rulebookOpeningStepHintKey,
+} from "@/utils/drafts/rulebookDraftSequence";
 import { useUserProfile } from "@/hooks/useUserProfile";
 import { isPracticeDraft } from "@/utils/drafts/helpers";
 
@@ -132,6 +136,11 @@ export function DraftStatusPanel({ draft, cards }: DraftStatusPanelProps) {
     return <DraftStatusPanelSkeleton />;
   }
 
+  const rulebookEnabled = !!gameSettings?.rulebook_draft_sequence;
+  const openingHintKey = rulebookEnabled
+    ? rulebookOpeningStepHintKey(getRulebookOpeningStep(picks))
+    : null;
+
   return (
     <div className="space-y-4">
       <div className="space-y-1 mb-3 pb-4">
@@ -141,6 +150,16 @@ export function DraftStatusPanel({ draft, cards }: DraftStatusPanelProps) {
         <p>
           {t("draftRound")} {draftRound}
         </p>
+        {rulebookEnabled ? (
+          <div className="flex flex-col gap-1 pt-1" data-testid="rulebook-draft-sequence-status">
+            <span className="inline-flex w-fit items-center rounded-md border bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground">
+              {t("rulebookDraftSequenceBadge")}
+            </span>
+            {openingHintKey ? (
+              <p className="text-sm text-muted-foreground">{t(openingHintKey)}</p>
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
       <div className="mb-10">

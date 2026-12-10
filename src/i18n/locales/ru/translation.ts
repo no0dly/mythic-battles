@@ -164,6 +164,17 @@ const translation = {
   godsAmount: "Количество богов",
   titansAmount: "Количество титанов",
   troopAttachmentAmount: "Количество подкреплений войск",
+  rulebookDraftSequence: "Последовательность драфта по правилам",
+  rulebookDraftSequenceInfo: "О последовательности драфта по правилам",
+  rulebookDraftSequenceTooltip:
+    "Первый игрок берёт божественность (бог или титан). Затем второй берёт божественность и ещё один обычный юнит. После этого пики идут по одному по очереди.",
+  rulebookDraftSequenceBadge: "По правилам",
+  rulebookOpeningPickDivinity: "Открытие: выберите божественность",
+  rulebookOpeningPickNonDivinity: "Открытие: выберите обычный юнит",
+  rulebookMustPickDivinity: "По правилам нужна божественность (бог или титан)",
+  rulebookMustPickNonDivinity: "По правилам нужен обычный юнит",
+  rulebookMustLeaveNonDivinityPick:
+    "После этой божественности не останется доступного обычного юнита для следующего пика",
   generateDraft: "Создать драфт",
   cardType: {
     hero: "Герой",

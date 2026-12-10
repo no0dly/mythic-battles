@@ -29,6 +29,7 @@ export type DraftSettingsFormValues = DraftSettings & {
   maps: (string | typeof ALL_VALUE)[];
   ban_mode: BanMode;
   excluded_card_ids: string[];
+  rulebook_draft_sequence: boolean;
 };
 
 export const ORIGIN_OPTIONS = Object.entries(CARD_ORIGIN_FULL_NAME).map(
@@ -74,6 +75,7 @@ export const getDraftSettingsSchema = (t: (key: string) => string) =>
       maps: z.array(z.string()).min(1, t("requiredField")),
       ban_mode: zBanMode,
       excluded_card_ids: z.array(z.string()),
+      rulebook_draft_sequence: z.boolean(),
     })
     .superRefine((values, ctx) => {
       if (values.mode === GAME_MODE.ONE_VS_ONE) {

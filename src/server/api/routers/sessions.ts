@@ -196,11 +196,24 @@ export const sessionsRouter = router({
           .default(DEFAULT_DRAFT_SETTINGS.maps),
         excluded_card_ids: zExcludedCardIds.default([]),
         ban_mode: zBanMode.default(BAN_MODE.NONE),
+        rulebook_draft_sequence: z.boolean().default(false),
       })
     )
     .mutation(async ({ ctx, input }) => {
       const userId = ctx.session.user.id;
-      const { mode, user_allowed_points, draft_size, gods_amount, titans_amount, troop_attachment_amount, origins, maps, excluded_card_ids, ban_mode } = input;
+      const {
+        mode,
+        user_allowed_points,
+        draft_size,
+        gods_amount,
+        titans_amount,
+        troop_attachment_amount,
+        origins,
+        maps,
+        excluded_card_ids,
+        ban_mode,
+        rulebook_draft_sequence,
+      } = input;
       const isMultiplayer = isMultiplayerMode(mode);
       const requestedOpponents = input.opponentIds ?? (input.opponentId ? [input.opponentId] : []);
 
@@ -284,6 +297,8 @@ export const sessionsRouter = router({
               maps,
               excluded_card_ids,
               ban_mode,
+              rulebook_draft_sequence:
+                mode === GAME_MODE.ONE_VS_ONE && rulebook_draft_sequence,
             },
           } as never)
           .select()

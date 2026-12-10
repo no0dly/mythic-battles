@@ -13,6 +13,7 @@ import type { Card, Draft, UserSubset } from "@/types/database.types";
 import useGetPickedCardsIDs from "./hooks/useGetPickedCardsIDs";
 import { api } from "@/trpc/client";
 import { canPickCard } from "@/utils/drafts/cardPickRestrictions";
+import { canPickRulebookOpeningCard } from "@/utils/drafts/rulebookDraftSequence";
 import { getPlayerCards, parseDraftHistory } from "@/utils/drafts/helpers";
 import { isPracticeDraft } from "@/utils/drafts/helpers";
 import { DEFAULT_DRAFT_SETTINGS, CARD_TYPES } from "@/types/constants";
@@ -86,6 +87,11 @@ export function DraftCardGrid({ cards, draft, user }: DraftCardGridProps) {
     [draft, cardMap, activePickPlayerId]
   );
 
+  const picks = useMemo(
+    () => parseDraftHistory(draft.draft_history)?.picks ?? [],
+    [draft.draft_history]
+  );
+
   const isCardPicked = useCallback(
     (cardId: string, cardType?: string) => {
       // Art of war cards can be picked multiple times, so never mark them as "picked"
@@ -132,13 +138,23 @@ export function DraftCardGrid({ cards, draft, user }: DraftCardGridProps) {
             {filteredCards.map((card) => {
               const isPicked = isCardPicked(card.id, card.unit_type);
 
-              // Check card pick restrictions
-              const restrictions = canPickCard(
+              const rulebookRestrictions = gameSettings?.rulebook_draft_sequence
+                ? canPickRulebookOpeningCard(
+                    card,
+                    picks,
+                    cards,
+                    userRemainingPoints
+                  )
+                : { canPick: true as const };
+              const armyRestrictions = canPickCard(
                 card,
                 playerCards,
                 userRemainingPoints,
-                cards,
+                cards
               );
+              const restrictions = !rulebookRestrictions.canPick
+                ? rulebookRestrictions
+                : armyRestrictions;
 
               return (
                 <DraftCardItem

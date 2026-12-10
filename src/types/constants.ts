@@ -253,6 +253,11 @@ export const DRAFT_POOL_ERROR = {
 
 export const DRAFT_PICK_ERROR = {
   BROUGHT_UNIT_BANNED: "Brought unit is banned in this draft",
+  RULEBOOK_MUST_PICK_DIVINITY: "Rulebook draft sequence requires a divinity",
+  RULEBOOK_MUST_PICK_NON_DIVINITY:
+    "Rulebook draft sequence requires a non-divinity",
+  RULEBOOK_MUST_LEAVE_NON_DIVINITY_PICK:
+    "This divinity leaves no affordable non-divinity for the next pick",
 } as const;
 
 export const DEFAULT_DRAFT_SETTINGS: DraftSettings = {
