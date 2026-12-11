@@ -94,10 +94,15 @@ export const isRulebookArtOfWarUnlocked = (
 export const rulebookArtOfWarStatusHintKey = (
   availableCards: Pick<Card, "id" | "unit_type" | "cost">[],
   picks: DraftPick[]
-): string =>
-  isRulebookArtOfWarUnlocked(availableCards, picks)
-    ? "rulebookArtOfWarUnlockedHint"
-    : "rulebookArtOfWarLockedHint";
+): string | null => {
+  if (!isRulebookArtOfWarUnlocked(availableCards, picks)) {
+    return "rulebookArtOfWarLockedHint";
+  }
+  if (getRulebookOpeningStep(picks) !== RULEBOOK_OPENING_STEP.COMPLETE) {
+    return null;
+  }
+  return "rulebookArtOfWarUnlockedHint";
+};
 
 const hasAffordableNonDivinity = (
   availableCards: Pick<Card, "id" | "unit_type" | "cost">[],

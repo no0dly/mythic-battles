@@ -514,7 +514,6 @@ describe("draftsRouter.pickCard", () => {
     const LEAD_GOD = "40000000-0000-0000-0000-000000000020";
     const SECOND_GOD = "40000000-0000-0000-0000-000000000021";
     const HERO_ID = "40000000-0000-0000-0000-000000000022";
-    // Capture mock update payload for assertion below.
     let updatePayload: unknown = null;
 
     const cardsSelect = vi.fn(() => ({
