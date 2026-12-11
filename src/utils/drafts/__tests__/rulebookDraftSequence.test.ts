@@ -4,6 +4,9 @@ import { CARD_TYPES } from "@/types/constants";
 import {
   RULEBOOK_OPENING_STEP,
   canPickRulebookOpeningCard,
+  hasUnpickedOneCostUnits,
+  isRulebookArtOfWarUnlocked,
+  rulebookArtOfWarStatusHintKey,
   countPrimaryPicks,
   getRulebookLeadPlayerId,
   getRulebookOpeningStep,
@@ -243,5 +246,61 @@ describe("canPickRulebookOpeningCard", () => {
       pick({ card_id: "h1", player_id: "second", pick_number: 3 }),
     ];
     expect(canPickRulebookOpeningCard(hero, picks, pool, 8).canPick).toBe(true);
+  });
+
+  it("locks Art of War while any unpicked 1-cost unit remains", () => {
+    const aow = card({ id: "aow1", unit_type: CARD_TYPES.ART_OF_WAR, cost: 1 });
+    const picks = [
+      pick({ card_id: "g1", player_id: "lead", pick_number: 1 }),
+      pick({ card_id: "t1", player_id: "second", pick_number: 2 }),
+      pick({ card_id: "h1", player_id: "second", pick_number: 3 }),
+    ];
+    const poolWithAow = [...pool, aow];
+    expect(hasUnpickedOneCostUnits(poolWithAow, picks)).toBe(true);
+    expect(isRulebookArtOfWarUnlocked(poolWithAow, picks)).toBe(false);
+    expect(rulebookArtOfWarStatusHintKey(poolWithAow, picks)).toBe(
+      "rulebookArtOfWarLockedHint"
+    );
+    const result = canPickRulebookOpeningCard(aow, picks, poolWithAow, 8);
+    expect(result.canPick).toBe(false);
+    expect(result.reason).toBe("rulebookArtOfWarLocked");
+  });
+
+  it("does not let a cost-1 troop attachment keep Art of War locked", () => {
+    const aow = card({ id: "aow1", unit_type: CARD_TYPES.ART_OF_WAR, cost: 1 });
+    const attachment = card({
+      id: "att1",
+      unit_type: CARD_TYPES.TROOP_ATTACHMENT,
+      cost: 1,
+    });
+    const picks = [
+      pick({ card_id: "g1", player_id: "lead", pick_number: 1 }),
+      pick({ card_id: "t1", player_id: "second", pick_number: 2 }),
+      pick({ card_id: "h1", player_id: "second", pick_number: 3 }),
+      pick({ card_id: "h2", player_id: "lead", pick_number: 4 }),
+    ];
+    const poolWithHelper = [god, titan, hero, cheapHero, aow, attachment];
+    expect(hasUnpickedOneCostUnits(poolWithHelper, picks)).toBe(false);
+    expect(isRulebookArtOfWarUnlocked(poolWithHelper, picks)).toBe(true);
+    expect(rulebookArtOfWarStatusHintKey(poolWithHelper, picks)).toBe(
+      "rulebookArtOfWarUnlockedHint"
+    );
+    expect(canPickRulebookOpeningCard(aow, picks, poolWithHelper, 8).canPick).toBe(
+      true
+    );
+  });
+
+  it("unlocks Art of War after every 1-cost unit is picked", () => {
+    const aow = card({ id: "aow1", unit_type: CARD_TYPES.ART_OF_WAR, cost: 1 });
+    const troop = card({ id: "tr1", unit_type: CARD_TYPES.TROOP, cost: 1 });
+    const picks = [
+      pick({ card_id: "g1", player_id: "lead", pick_number: 1 }),
+      pick({ card_id: "t1", player_id: "second", pick_number: 2 }),
+      pick({ card_id: "h1", player_id: "second", pick_number: 3 }),
+      pick({ card_id: "h2", player_id: "lead", pick_number: 4 }),
+      pick({ card_id: "tr1", player_id: "second", pick_number: 5 }),
+    ];
+    const fullPool = [god, titan, hero, cheapHero, troop, aow];
+    expect(canPickRulebookOpeningCard(aow, picks, fullPool, 5).canPick).toBe(true);
   });
 });

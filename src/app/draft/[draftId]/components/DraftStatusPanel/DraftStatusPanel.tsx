@@ -11,6 +11,7 @@ import { api } from "@/trpc/client";
 import { canStartGame } from "@/utils/drafts";
 import {
   getRulebookOpeningStep,
+  rulebookArtOfWarStatusHintKey,
   rulebookOpeningStepHintKey,
 } from "@/utils/drafts/rulebookDraftSequence";
 import { useUserProfile } from "@/hooks/useUserProfile";
@@ -141,6 +142,10 @@ export function DraftStatusPanel({ draft, cards }: DraftStatusPanelProps) {
   const openingHintKey = rulebookEnabled
     ? rulebookOpeningStepHintKey(getRulebookOpeningStep(picks))
     : null;
+  const artOfWarHintKey =
+    rulebookEnabled && cards
+      ? rulebookArtOfWarStatusHintKey(cards, picks)
+      : null;
 
   return (
     <div className="space-y-4">
@@ -158,6 +163,14 @@ export function DraftStatusPanel({ draft, cards }: DraftStatusPanelProps) {
             </Badge>
             {openingHintKey ? (
               <p className="text-sm text-muted-foreground">{t(openingHintKey)}</p>
+            ) : null}
+            {artOfWarHintKey ? (
+              <p
+                className="text-sm text-muted-foreground"
+                data-testid="rulebook-art-of-war-status"
+              >
+                {t(artOfWarHintKey)}
+              </p>
             ) : null}
           </div>
         ) : null}

@@ -5,9 +5,16 @@ import type { CardPickRestrictions } from "./cardPickRestrictions";
 const GOD = "god";
 const TITAN = "titan";
 const ART_OF_WAR = "art_of_war";
+const HERO = "hero";
+const MONSTER = "monster";
+const TROOP = "troop";
+/** Matches UNIT_TYPES — helpers (AoW, troop_attachment) are excluded. */
+const UNIT_TYPES = new Set([HERO, MONSTER, GOD, TITAN, TROOP]);
 
 const isDivinity = (unitType: string): boolean =>
   unitType === GOD || unitType === TITAN;
+
+const isUnitType = (unitType: string): boolean => UNIT_TYPES.has(unitType);
 
 export const RULEBOOK_OPENING_STEP = {
   LEAD_DIVINITY: "lead_divinity",
@@ -62,6 +69,36 @@ export const shouldHoldTurnForRulebookOpening = (picks: DraftPick[]): boolean =>
 const pickedCardIdSet = (picks: DraftPick[]): Set<string> =>
   new Set(picks.map((pick) => pick.card_id));
 
+/**
+ * True while any unpicked pool card that is a unit (UNIT_TYPES) still costs 1 RP.
+ * Troop attachments and Art of War itself do not keep AoW locked.
+ */
+export const hasUnpickedOneCostUnits = (
+  availableCards: Pick<Card, "id" | "unit_type" | "cost">[],
+  picks: DraftPick[]
+): boolean => {
+  const pickedIds = pickedCardIdSet(picks);
+  return availableCards.some(
+    (candidate) =>
+      !pickedIds.has(candidate.id) &&
+      isUnitType(candidate.unit_type) &&
+      candidate.cost === 1
+  );
+};
+
+export const isRulebookArtOfWarUnlocked = (
+  availableCards: Pick<Card, "id" | "unit_type" | "cost">[],
+  picks: DraftPick[]
+): boolean => !hasUnpickedOneCostUnits(availableCards, picks);
+
+export const rulebookArtOfWarStatusHintKey = (
+  availableCards: Pick<Card, "id" | "unit_type" | "cost">[],
+  picks: DraftPick[]
+): string =>
+  isRulebookArtOfWarUnlocked(availableCards, picks)
+    ? "rulebookArtOfWarUnlockedHint"
+    : "rulebookArtOfWarLockedHint";
+
 const hasAffordableNonDivinity = (
   availableCards: Pick<Card, "id" | "unit_type" | "cost">[],
   pickedIds: Set<string>,
@@ -96,6 +133,13 @@ export const canPickRulebookOpeningCard = (
   remainingPoints: number,
   options?: RulebookOpeningPickOptions
 ): CardPickRestrictions => {
+  if (
+    card.unit_type === ART_OF_WAR &&
+    !isRulebookArtOfWarUnlocked(availableCards, picks)
+  ) {
+    return { canPick: false, reason: "rulebookArtOfWarLocked" };
+  }
+
   const step = getRulebookOpeningStep(picks);
 
   if (step === RULEBOOK_OPENING_STEP.COMPLETE) {

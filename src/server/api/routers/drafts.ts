@@ -41,6 +41,7 @@ const RULEBOOK_PICK_REASON_TO_ERROR = {
   rulebookMustPickNonDivinity: DRAFT_PICK_ERROR.RULEBOOK_MUST_PICK_NON_DIVINITY,
   rulebookMustLeaveNonDivinityPick:
     DRAFT_PICK_ERROR.RULEBOOK_MUST_LEAVE_NON_DIVINITY_PICK,
+  rulebookArtOfWarLocked: DRAFT_PICK_ERROR.RULEBOOK_ART_OF_WAR_LOCKED,
 } as const;
 
 export const draftsRouter = router({

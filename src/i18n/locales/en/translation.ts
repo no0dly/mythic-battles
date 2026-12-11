@@ -167,14 +167,19 @@ const translation = {
   rulebookDraftSequence: "Rulebook draft sequence",
   rulebookDraftSequenceInfo: "About rulebook draft sequence",
   rulebookDraftSequenceTooltip:
-    "Lead picks a divinity first. The second player then picks a divinity and one more non-divinity unit. After that, picks alternate one by one.",
+    "Lead picks a divinity first. The second player then picks a divinity and one more non-divinity unit. After that, picks alternate one by one. Art of War stays locked until every 1-cost unit in the pool is drafted (troop attachments do not count).",
   rulebookDraftSequenceBadge: "Rulebook sequence",
   rulebookOpeningPickDivinity: "Opening: pick a divinity",
   rulebookOpeningPickNonDivinity: "Opening: pick a non-divinity",
+  rulebookArtOfWarLockedHint:
+    "Art of War unlocks after all 1-cost units are drafted",
+  rulebookArtOfWarUnlockedHint: "Art of War is available",
   rulebookMustPickDivinity: "Rulebook sequence requires a divinity",
   rulebookMustPickNonDivinity: "Rulebook sequence requires a non-divinity",
   rulebookMustLeaveNonDivinityPick:
     "This divinity leaves no affordable non-divinity for the next pick",
+  rulebookArtOfWarLocked:
+    "Art of War unlocks after all 1-cost units are drafted",
   generateDraft: "Generate Draft",
   cardType: {
     hero: "Hero",
