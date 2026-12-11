@@ -258,6 +258,8 @@ export const DRAFT_PICK_ERROR = {
     "Rulebook draft sequence requires a non-divinity",
   RULEBOOK_MUST_LEAVE_NON_DIVINITY_PICK:
     "This divinity leaves no affordable non-divinity for the next pick",
+  RULEBOOK_ART_OF_WAR_LOCKED:
+    "Art of War unlocks after all 1-cost units are drafted",
 } as const;
 
 export const DEFAULT_DRAFT_SETTINGS: DraftSettings = {

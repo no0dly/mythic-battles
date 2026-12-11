@@ -514,8 +514,7 @@ describe("draftsRouter.pickCard", () => {
     const LEAD_GOD = "40000000-0000-0000-0000-000000000020";
     const SECOND_GOD = "40000000-0000-0000-0000-000000000021";
     const HERO_ID = "40000000-0000-0000-0000-000000000022";
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- capture mock update payload
-    let updatePayload: any = null;
+    let updatePayload: unknown = null;
 
     const cardsSelect = vi.fn(() => ({
       eq: vi.fn(() => ({
@@ -559,7 +558,7 @@ describe("draftsRouter.pickCard", () => {
                 })),
               })),
             })),
-            update: vi.fn((payload: { current_turn_user_id?: string }) => {
+            update: vi.fn((payload: unknown) => {
               updatePayload = payload;
               return {
                 eq: vi.fn(() => ({
@@ -602,6 +601,107 @@ describe("draftsRouter.pickCard", () => {
       card_id: SECOND_GOD,
     });
 
-    expect(updatePayload?.current_turn_user_id).toBe(OTHER_USER_ID);
+    expect(
+      (updatePayload as { current_turn_user_id?: string } | null)
+        ?.current_turn_user_id,
+    ).toBe(OTHER_USER_ID);
+  });
+
+  it("rejects Art of War while a 1-cost unit remains in a rulebook draft", async () => {
+    const LEAD_GOD = "40000000-0000-0000-0000-000000000030";
+    const SECOND_GOD = "40000000-0000-0000-0000-000000000031";
+    const HERO_ID = "40000000-0000-0000-0000-000000000032";
+    const CHEAP_HERO = "40000000-0000-0000-0000-000000000033";
+    const AOW_ID = "40000000-0000-0000-0000-000000000034";
+    const poolCards = [
+      { id: LEAD_GOD, unit_type: CARD_TYPES.GOD, cost: 6 },
+      { id: SECOND_GOD, unit_type: CARD_TYPES.GOD, cost: 6 },
+      { id: HERO_ID, unit_type: CARD_TYPES.HERO, cost: 4 },
+      { id: CHEAP_HERO, unit_type: CARD_TYPES.HERO, cost: 1 },
+      { id: AOW_ID, unit_type: CARD_TYPES.ART_OF_WAR, cost: 1 },
+    ];
+
+    const cardsSelect = vi.fn(() => ({
+      eq: vi.fn(() => ({
+        single: vi.fn(() => ({
+          data: { cost: 1, unit_type: CARD_TYPES.ART_OF_WAR, extra: null },
+          error: null,
+        })),
+      })),
+      in: vi.fn((_column: string, ids: string[]) => ({
+        data: poolCards.filter((card) => ids.includes(card.id)),
+        error: null,
+      })),
+    }));
+
+    const from = vi.fn((table: string) => {
+      switch (table) {
+        case "drafts":
+          return {
+            select: vi.fn(() => ({
+              eq: vi.fn(() => ({
+                single: vi.fn(() => ({
+                  data: createDraftRecord({
+                    draft_pool: [LEAD_GOD, SECOND_GOD, HERO_ID, CHEAP_HERO, AOW_ID],
+                    current_turn_user_id: TEST_USER_ID,
+                    draft_history: {
+                      picks: [
+                        {
+                          card_id: LEAD_GOD,
+                          player_id: TEST_USER_ID,
+                          pick_number: 1,
+                          timestamp: "2024-01-01T00:00:00.000Z",
+                        },
+                        {
+                          card_id: SECOND_GOD,
+                          player_id: OTHER_USER_ID,
+                          pick_number: 2,
+                          timestamp: "2024-01-01T00:00:01.000Z",
+                        },
+                        {
+                          card_id: HERO_ID,
+                          player_id: OTHER_USER_ID,
+                          pick_number: 3,
+                          timestamp: "2024-01-01T00:00:02.000Z",
+                        },
+                      ],
+                    },
+                  }),
+                  error: null,
+                })),
+              })),
+            })),
+          };
+        case "cards":
+          return { select: cardsSelect };
+        case "games":
+          return createSelectChain({
+            data: {
+              draft_settings: {
+                user_allowed_points: 18,
+                rulebook_draft_sequence: true,
+              },
+            },
+            error: null,
+          });
+        default:
+          throw new Error(`Unexpected table: ${table}`);
+      }
+    });
+
+    const caller = draftsRouter.createCaller({
+      supabase: { from },
+      session: { user: { id: TEST_USER_ID } },
+    } as any);
+
+    await expect(
+      caller.pickCard({
+        draft_id: TEST_DRAFT_ID,
+        card_id: AOW_ID,
+      }),
+    ).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+      message: DRAFT_PICK_ERROR.RULEBOOK_ART_OF_WAR_LOCKED,
+    });
   });
 });
