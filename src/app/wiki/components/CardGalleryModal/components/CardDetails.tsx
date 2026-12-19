@@ -1,5 +1,6 @@
 "use client";
-import Image from "next/image";
+import { StorageImage } from "@/components/StorageImage";
+import { STORAGE_IMAGE_VARIANT } from "@/utils/images";
 import type { Card as CardType } from "@/types/database.types";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
@@ -29,8 +30,9 @@ export function CardDetails({ card }: CardDetailsProps) {
   return (
     <>
       <div className="relative overflow-hidden rounded-md border bg-muted mt-2">
-        <Image
+        <StorageImage
           src={imageUrl}
+          variant={STORAGE_IMAGE_VARIANT.PREVIEW}
           alt={name}
           loading="lazy"
           className="object-contain p-4 max-h-[50vh]"

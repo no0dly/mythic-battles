@@ -90,6 +90,26 @@ describe("CardGalleryModal Component", () => {
     expect(image.getAttribute("src")).toContain("/globe.svg");
   });
 
+  it("requests a local preview for a public Storage image", () => {
+    const storageCard: Card = {
+      ...mockCard,
+      image_url:
+        "https://xlzywbaaazcbkghoywse.supabase.co/storage/v1/object/public/mythic-creatures/Zeus.jpg",
+    };
+
+    render(
+      <CardGalleryModal
+        isShown
+        card={storageCard}
+        onCloseModal={vi.fn()}
+      />
+    );
+
+    expect(screen.getByAltText("Zeus").getAttribute("src")).toBe(
+      "/thumbs/preview/mythic-creatures/Zeus.jpg.webp",
+    );
+  });
+
   it("updates modal content when selected changes", () => {
     const mockCloseHandler = vi.fn();
     const differentCard: Card = {

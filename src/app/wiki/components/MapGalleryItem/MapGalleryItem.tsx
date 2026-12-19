@@ -8,7 +8,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import Image from "next/image";
+import { StorageImage } from "@/components/StorageImage";
+import { STORAGE_IMAGE_VARIANT } from "@/utils/images";
 import type { GameMap } from "@/types/database.types";
 import { OriginBadge } from "@/components/OriginBadge";
 import { MapPreviewDialog } from "@/app/draft/[draftId]/components/MapPreviewDialog/MapPreviewDialog";
@@ -38,8 +39,9 @@ function MapGalleryItem({ item }: MapGalleryItemProps) {
           </CardHeader>
           <CardContent className="px-2 py-1">
             <div className="relative flex items-center justify-center h-full w-full min-h-[200px]">
-              <Image
+              <StorageImage
                 src={item.image_url}
+                variant={STORAGE_IMAGE_VARIANT.THUMB}
                 alt={item.name}
                 fill
                 loading="lazy"

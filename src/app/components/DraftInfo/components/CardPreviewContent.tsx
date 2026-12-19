@@ -1,5 +1,6 @@
-import Image from "next/image";
 import { useTranslation } from "react-i18next";
+import { StorageImage } from "@/components/StorageImage";
+import { STORAGE_IMAGE_VARIANT } from "@/utils/images";
 import { Badge } from "@/components/ui/badge";
 import { TalentBadges } from "@/components/TalentBadges";
 import { ClassBadges } from "@/components/ClassBadges";
@@ -16,8 +17,9 @@ export function CardPreviewContent({ card }: CardPreviewContentProps) {
   return (
     <div className="flex flex-col items-center gap-6">
       <div className="relative w-full">
-        <Image
+        <StorageImage
           src={card.image_url}
+          variant={STORAGE_IMAGE_VARIANT.PREVIEW}
           alt={card.unit_name}
           width={900}
           height={900}

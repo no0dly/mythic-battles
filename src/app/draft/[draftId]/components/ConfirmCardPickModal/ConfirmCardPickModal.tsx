@@ -18,7 +18,8 @@ import { Button } from "@/components/ui/button";
 import type { Card } from "@/types/database.types";
 import { Check, X } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
-import Image from "next/image";
+import { StorageImage } from "@/components/StorageImage";
+import { STORAGE_IMAGE_VARIANT } from "@/utils/images";
 import { toast } from "sonner";
 import { api } from "@/trpc/client";
 import { useParams } from "next/navigation";
@@ -240,8 +241,9 @@ export default function ConfirmCardPickModal({
             <div className="rounded-lg border-2 border-primary p-4">
               <div className="flex items-start gap-4">
                 {card.image_url && (
-                  <Image
+                  <StorageImage
                     src={card.image_url}
+                    variant={STORAGE_IMAGE_VARIANT.THUMB}
                     alt={card.unit_name}
                     width={96}
                     height={96}

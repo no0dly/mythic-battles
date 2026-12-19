@@ -7,7 +7,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import Image from "next/image";
+import { StorageImage } from "@/components/StorageImage";
+import { STORAGE_IMAGE_VARIANT } from "@/utils/images";
 import type { Card as CardType } from "@/types/database.types";
 import { BADGE_COLORS } from "./constants";
 import { useTranslation } from "react-i18next";
@@ -62,8 +63,9 @@ function CardGalleryItem({ item }: CardGalleryItemProps) {
           </CardHeader>
           <CardContent className="px-2 py-1">
             <div className="relative flex items-center justify-center h-full w-full min-h-[200px]">
-              <Image
+              <StorageImage
                 src={imageUrl}
+                variant={STORAGE_IMAGE_VARIANT.THUMB}
                 alt={name}
                 fill
                 loading="lazy"

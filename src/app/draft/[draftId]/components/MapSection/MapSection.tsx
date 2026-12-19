@@ -2,8 +2,9 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { Map } from "lucide-react";
-import Image from "next/image";
 import { useTranslation } from "react-i18next";
+import { StorageImage } from "@/components/StorageImage";
+import { STORAGE_IMAGE_VARIANT } from "@/utils/images";
 import { api } from "@/trpc/client";
 import type { GameMap, MapSide } from "@/types/database.types";
 import { MapPreviewDialog } from "../MapPreviewDialog/MapPreviewDialog";
@@ -51,8 +52,9 @@ export function MapSection({ mapId, mapSide }: MapSectionProps) {
           onClick={handleOpen}
           className="group relative w-full overflow-hidden rounded-xl border-2 border-gray-200 shadow-md transition-all hover:border-gray-400 hover:shadow-lg"
         >
-          <Image
+          <StorageImage
             src={selectedMap.image_url}
+            variant={STORAGE_IMAGE_VARIANT.THUMB}
             alt={selectedMap.name}
             width={600}
             height={400}
