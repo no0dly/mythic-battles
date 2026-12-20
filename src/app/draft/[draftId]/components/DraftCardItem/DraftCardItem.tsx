@@ -10,7 +10,8 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import Image from "next/image";
+import { StorageImage } from "@/components/StorageImage";
+import { STORAGE_IMAGE_VARIANT } from "@/utils/images";
 import type { Card as CardType } from "@/types/database.types";
 import { BADGE_COLORS } from "@/app/wiki/components/CardGalleryItem/constants";
 import { useTranslation } from "react-i18next";
@@ -115,8 +116,9 @@ function DraftCardItem({
         </CardHeader>
         <CardContent className="px-0 py-1">
           <div className="relative flex items-center justify-center w-full min-h-[180px]">
-            <Image
+            <StorageImage
               src={imageUrl}
+              variant={STORAGE_IMAGE_VARIANT.THUMB}
               alt={name}
               fill
               loading="lazy"

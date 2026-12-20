@@ -1,5 +1,6 @@
-import Image from "next/image";
 import { useTranslation } from "react-i18next";
+import { StorageImage } from "@/components/StorageImage";
+import { STORAGE_IMAGE_VARIANT } from "@/utils/images";
 import { Badge } from "@/components/ui/badge";
 import { formatDisplayName } from "@/utils/users";
 import type { Card, UserSubset } from "@/types/database.types";
@@ -81,8 +82,9 @@ export const PlayerCardsTab = ({
               className="group relative overflow-hidden rounded-lg border-2 border-gray-200 bg-white p-3 shadow-sm transition-all hover:border-purple-400 hover:shadow-md"
             >
               <div className="mb-2 flex justify-center">
-                <Image
+                <StorageImage
                   src={card.image_url}
+                  variant={STORAGE_IMAGE_VARIANT.THUMB}
                   alt={card.unit_name}
                   width={120}
                   height={120}

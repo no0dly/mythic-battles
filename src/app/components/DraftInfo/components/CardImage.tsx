@@ -1,4 +1,5 @@
-import Image from "next/image";
+import { StorageImage } from "@/components/StorageImage";
+import { STORAGE_IMAGE_VARIANT } from "@/utils/images";
 import type { Card } from "@/types/database.types";
 
 interface CardImageProps {
@@ -25,8 +26,9 @@ export const CardImage = ({ card, onClick, size = "sm" }: CardImageProps) => {
   }
 
   return (
-    <Image
+    <StorageImage
       src={card.image_url}
+      variant={STORAGE_IMAGE_VARIANT.THUMB}
       alt={card.unit_name}
       width={size === "lg" ? 128 : size === "md" ? 96 : 64}
       height={size === "lg" ? 128 : size === "md" ? 96 : 64}

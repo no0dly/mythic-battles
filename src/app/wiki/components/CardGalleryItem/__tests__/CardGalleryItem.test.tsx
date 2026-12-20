@@ -99,6 +99,20 @@ describe("CardGalleryItem Component", () => {
     expect(container.textContent).toContain("Zeus");
   });
 
+  it("requests a local thumbnail for a public Storage image", () => {
+    const storageCard: Card = {
+      ...mockCardItem,
+      image_url:
+        "https://xlzywbaaazcbkghoywse.supabase.co/storage/v1/object/public/mythic-creatures/Zeus.jpg",
+    };
+
+    const { container } = render(<CardGalleryItem item={storageCard} />);
+    const image = container.querySelector('img[alt="Zeus"]');
+    expect(image?.getAttribute("src")).toBe(
+      "/thumbs/thumb/mythic-creatures/Zeus.jpg.webp",
+    );
+  });
+
   it("renders troop_attachment card type correctly", () => {
     const troopAttachmentCard: Card = {
       id: "550e8400-e29b-41d4-a716-446655440002",

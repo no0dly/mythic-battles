@@ -677,6 +677,50 @@ test.describe('Wiki Page', () => {
     await expect(page.getByTestId('map-item').first()).toBeVisible();
   });
 
+  test('card and map tiles request local thumbnail files', async ({ page }) => {
+    await page.waitForSelector('[data-testid="card-item"]', { timeout: 10000 });
+
+    const cardImage = page.getByTestId('card-item').first().locator('img');
+    await expect(cardImage).toBeVisible({ timeout: 5000 });
+    await expect(cardImage).toHaveAttribute('src', /\/thumbs\/thumb\/.+\.webp/);
+
+    await selectMapsType(page);
+    await expect(page.getByTestId('map-item').first()).toBeVisible({ timeout: 5000 });
+
+    const mapImage = page.getByTestId('map-item').first().locator('img');
+    await expect(mapImage).toBeVisible({ timeout: 5000 });
+    await expect(mapImage).toHaveAttribute('src', /\/thumbs\/thumb\/.+\.webp/);
+  });
+
+  test('card detail dialog requests a local preview file', async ({ page }) => {
+    await page.waitForSelector('[data-testid="card-item"]', { timeout: 10000 });
+
+    await page.getByTestId('card-item').first().click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible({ timeout: 5000 });
+
+    const modalImage = dialog.locator('img').first();
+    await expect(modalImage).toBeVisible({ timeout: 5000 });
+    await expect(modalImage).toHaveAttribute('src', /\/thumbs\/preview\/.+\.webp/);
+  });
+
+  test('map preview dialog still loads the original Storage image', async ({ page }) => {
+    await page.waitForSelector('[data-testid="card-item"]', { timeout: 10000 });
+
+    await selectMapsType(page);
+    await expect(page.getByTestId('map-item').first()).toBeVisible({ timeout: 5000 });
+    await page.getByTestId('map-item').first().click();
+
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible({ timeout: 5000 });
+    const mapImage = dialog.locator('img').first();
+    await expect(mapImage).toBeVisible({ timeout: 5000 });
+    await expect(mapImage).toHaveAttribute(
+      'src',
+      /supabase\.co\/storage\/v1\/object\/public\//,
+    );
+  });
+
   test('clear filters resets search, type, cost, map type and origin', async ({ page }) => {
     await page.waitForSelector('[data-testid="card-item"]', { timeout: 10000 });
 
